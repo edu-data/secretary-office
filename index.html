@@ -1538,6 +1538,8 @@ button{font-family:inherit;color:inherit}
       if (userAsked) toast(keptLive ? '불러오지 못했어요 — 이전 업무 현황을 그대로 보여드려요' : '동기화할 수 없어 샘플 업무를 보여드려요');
     }
 
+    if (typeof fetch !== 'function'){ finish(false, null); return; }
+
     var opts = { cache:'no-store', credentials:'same-origin' };
     if (ctrl) opts.signal = ctrl.signal;
 
