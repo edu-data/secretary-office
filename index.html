@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F2E4D0">
+<title>🏢 나의 비서실</title>
+<style>
+/* ============================================================
+   나의 비서실 — single-file interactive office
+   ============================================================ */
+:root{
+  --ink:#4C3D2C;
+  --ink2:#8B7861;
+  --ink3:#AA9880;
+  --cream:#FBF3E4;
+  --wall:#DCC098;
+  --wall-d:#CBAC80;
+  --line:#EFE2CB;
+  --card:#FFFDF8;
+  --green:#7EC47F;
+  --green-d:#5FA05E;
+  --blue:#8FC1E8;
+  --peach:#F4B49E;
+  --accent:#C98B5E;
+  --shadow:0 10px 30px -18px rgba(96,68,36,.55);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 520px at 50% -12%, #FFF6E8 0%, rgba(255,246,232,0) 68%),
+    radial-gradient(900px 700px at 108% 112%, #EBD7B9 0%, rgba(235,215,185,0) 60%),
+    linear-gradient(160deg,#F2E4CE 0%,#E9D8BE 55%,#E1CEB0 100%);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#E2CFAF;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- app shell ---------- */
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px}
+.appbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;min-width:0}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{margin:0;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+.brand .sub{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .spacer{flex:1}
+.live{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#7A6853;background:rgba(255,253,248,.78);border:1px solid #EBDCC4;border-radius:999px;padding:5px 11px;white-space:nowrap;box-shadow:0 1px 0 #fff inset}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(126,196,127,.75);animation:pulse 2.6s infinite}
+.ghost-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #EBDCC4;background:rgba(255,253,248,.78);border-radius:999px;padding:5px 11px;font-size:11.5px;color:#7A6853;cursor:pointer;transition:.16s}
+.ghost-btn:hover{background:#fff;box-shadow:0 3px 10px -6px rgba(96,68,36,.6)}
+
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:14px}
+.leftcol{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;justify-content:center}
+.plan-frame{position:relative;flex:0 0 auto;min-height:0;overflow:hidden}
+.caption{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:0 4px;font-size:11px;color:#8C7A63;flex-wrap:wrap}
+.caption b{color:#6E5B44}
+.caption .sep{width:3px;height:3px;border-radius:50%;background:#C9B595}
+
+/* ---------- the floor plan ---------- */
+.plan{
+  position:absolute;left:50%;top:50%;width:1000px;height:640px;margin:-320px 0 0 -500px;
+  transform-origin:center center;
+  background:var(--cream);
+  border-radius:20px;
+  box-shadow:0 0 0 7px #F6EBD8,0 0 0 9px #E3CFAF,0 22px 44px -22px rgba(92,64,32,.55);
+  overflow:hidden;
+  user-select:none;
+}
+.plan.compact .head{font-size:22px;gap:7px}
+.plan.compact .head .ic{font-size:22px}
+.plan.compact .actor{width:62px;height:66px}
+.plan.compact .actor .body{width:62px;height:66px}
+.plan.compact .actor .bubble{font-size:25px;padding:6px 11px;border-radius:14px;border-width:2px;bottom:calc(100% + 8px)}
+.plan.compact .actor .bubble:after{border-width:7px;margin-left:-7px}
+.plan.compact .actor .bubble:before{border-width:8px;margin-left:-8px}
+.plan.compact .actor .plate{font-size:16px;padding:2px 9px;margin-top:2px}
+.plan.compact .mat{font-size:13px}
+.plan.compact .clock{width:44px;height:44px}
+
+/* window wall */
+.window-wall{position:absolute;left:0;top:0;width:100%;height:118px;background:linear-gradient(#F8EEDB,#F4E7D1);border-bottom:2px solid var(--wall)}
+.glass{position:absolute;left:14px;top:13px;width:972px;height:92px;border-radius:5px;overflow:hidden;background:linear-gradient(#C6E6F8 0%,#DDF1FC 52%,#EAF7FD 100%);box-shadow:inset 0 0 0 2px #FFFFFF,inset 0 8px 18px -10px rgba(70,120,160,.5);transition:background .6s}
+.stars{position:absolute;inset:0;opacity:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.4px),radial-gradient(circle,#fff 0 1px,transparent 1.4px);background-size:120px 90px,190px 130px;background-position:20px 18px,80px 40px;transition:opacity .6s}
+.sun{position:absolute;right:118px;top:16px;width:30px;height:30px;border-radius:50%;background:#FBE6A8;box-shadow:0 0 26px 12px rgba(251,226,150,.55);transition:.6s}
+.cloud{position:absolute;height:13px;border-radius:999px;background:rgba(255,255,255,.92);filter:blur(.2px)}
+.cloud:before,.cloud:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud:before{width:20px;height:20px;left:12px;top:-9px}
+.cloud:after{width:14px;height:14px;left:34px;top:-6px}
+.cloud.c1{left:130px;top:24px;width:64px}
+.cloud.c2{left:520px;top:14px;width:48px;opacity:.85}
+.cloud.c3{left:760px;top:40px;width:40px;opacity:.7}
+.far{position:absolute;left:0;right:0;bottom:22px;height:30px;background:repeating-linear-gradient(90deg,#BFD6E4 0 42px,rgba(0,0,0,0) 42px 60px,#B4CCDC 60px 108px,rgba(0,0,0,0) 108px 120px);opacity:.85}
+.far-2{bottom:22px;height:20px;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 16px,#C9DEE9 16px 58px,rgba(0,0,0,0) 58px 96px,#C2D8E6 96px 150px);opacity:.9}
+.hill{position:absolute;left:-4%;right:-4%;bottom:-16px;height:44px;border-radius:50% 50% 0 0 / 34px 34px;background:linear-gradient(#A8D493,#8FC57C)}
+.tree{position:absolute;bottom:12px;border-radius:52% 52% 46% 46%;background:radial-gradient(circle at 36% 30%,#9FD089,#6FAF60 78%);box-shadow:0 6px 0 -4px rgba(60,100,50,.25)}
+.tree:after{content:"";position:absolute;left:50%;bottom:-7px;width:3px;height:8px;background:#8A6A48;transform:translateX(-50%)}
+.mull{position:absolute;top:13px;height:92px;width:5px;background:linear-gradient(90deg,#F6EBD6,#EBDCC2);box-shadow:0 0 0 1px rgba(150,120,80,.12)}
+.sill{position:absolute;left:10px;right:10px;bottom:5px;height:5px;border-radius:3px;background:linear-gradient(#F3E6D0,#E4D1B2)}
+
+/* rooms */
+.rooms{position:absolute;left:0;top:118px;width:1000px;height:522px}
+.rooms:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 78%,rgba(150,110,70,.045) 100%);z-index:0}
+.room{position:absolute;top:0;height:522px;border-right:3px solid var(--wall);border-bottom:3px solid var(--wall);box-shadow:inset 0 10px 16px -14px rgba(120,90,50,.5),inset -8px 0 12px -12px rgba(120,90,50,.4);cursor:pointer}
+.room.last{border-right:none}
+.room-no-bottom{border-bottom:none}
+.room:hover{filter:brightness(1.012)}
+.floor-office{background-color:#F9EACE}
+.floor-meeting{background-color:#F5E3C2}
+.floor-cafe{background-color:#F8E7C6}
+.floor-hall{background-color:#FDF4E0}
+.floor-lounge{background-color:#F6E2C1}
+.floor-play{background-color:#F6E6C4}
+.room:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(90deg,rgba(190,160,120,.055) 0 1px,transparent 1px 24px);opacity:.9}
+.head{position:absolute;left:11px;top:8px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#9C896E;letter-spacing:-.01em;pointer-events:none;z-index:2}
+.head .ic{font-size:12px}
+
+/* doorways */
+.doors{position:absolute;left:0;top:118px;width:1000px;height:522px;pointer-events:none;z-index:3}
+.door{position:absolute;top:286px;width:7px;height:30px;background:var(--cream);border-radius:2px}
+.door:before,.door:after{content:"";position:absolute;left:-2px;width:11px;height:2px;background:#D9C2A0;border-radius:1px}
+.door:before{top:-2px}
+.door:after{bottom:-2px}
+
+/* ---------- furniture ---------- */
+.desk{position:absolute;height:52px;z-index:1}
+.desk .mon{position:absolute;left:50%;top:0;width:31px;height:19px;transform:translateX(-50%);border-radius:4px;background:#59666E;box-shadow:0 2px 3px -1px rgba(0,0,0,.25)}
+.desk .mon:after{content:"";position:absolute;inset:2px;border-radius:2px;background:linear-gradient(155deg,#D9EEF9,#AAD3E9)}
+.desk .mon:before{content:"";position:absolute;left:50%;bottom:-3px;width:9px;height:3px;transform:translateX(-50%);background:#8B9AA2;border-radius:0 0 2px 2px}
+.desk .surf{position:absolute;left:0;top:13px;width:100%;height:23px;border-radius:5px;background:linear-gradient(#EBD2A8,#DCBD8D);box-shadow:0 3px 0 -1px rgba(160,120,80,.32),inset 0 1px 0 rgba(255,255,255,.55)}
+.desk .chair{position:absolute;left:50%;top:39px;width:27px;height:11px;transform:translateX(-50%);border-radius:6px;background:#DCC8A8;box-shadow:inset 0 -2px 0 rgba(0,0,0,.05)}
+.desk .num{position:absolute;left:50%;top:-12px;transform:translateX(-50%);height:12px;padding:0 5px;border-radius:6px;background:rgba(255,253,248,.92);border:1px solid #E6D5B9;display:flex;align-items:center;gap:3px;font-size:7.5px;font-weight:700;color:#A08A6C;white-space:nowrap;box-shadow:0 1px 2px rgba(120,90,50,.08)}
+.desk .num b{color:#7E6A50;font-size:8px}
+.plant{position:absolute;z-index:2;pointer-events:none;background:
+  radial-gradient(circle at 30% 22%, #A7D793 0 48%, rgba(0,0,0,0) 49%),
+  radial-gradient(circle at 68% 16%, #8FC77B 0 44%, rgba(0,0,0,0) 45%),
+  radial-gradient(circle at 50% 40%, #9BCF87 0 46%, rgba(0,0,0,0) 47%);
+  background-size:100% 72%;background-repeat:no-repeat}
+.plant:after{content:"";position:absolute;left:27%;bottom:0;width:46%;height:40%;background:linear-gradient(#DFA87E,#C1855C);border-radius:3px 3px 7px 7px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+.shelf{position:absolute;border-radius:5px;background:linear-gradient(#EBD2AC,#DDC095);border:2px solid #CBA872;box-shadow:inset 0 0 0 2px #F6E6CB,0 6px 10px -8px rgba(120,90,50,.75);z-index:2}
+.shelf .row{position:absolute;left:7%;right:7%;height:19%;border-radius:2px;
+  background:repeating-linear-gradient(90deg,#C98B5E 0 5px,#EAB86C 5px 9px,#8FB6A0 9px 15px,#DB908C 15px 19px,#A9BCDA 19px 26px,#E3C98C 26px 30px);
+  border-bottom:2px solid #C5A47A}
+.shelf[data-action="shelf"]{cursor:pointer;transition:transform .16s,box-shadow .16s}
+.shelf[data-action="shelf"]:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px #FFF6E4,0 8px 12px -6px rgba(120,90,50,.7),0 0 0 3px rgba(126,196,127,.35)}
+.cabinet{position:absolute;border-radius:4px;background:linear-gradient(#F7EBD7,#EBDCC3);border:2px solid #DDC9A8;box-shadow:0 3px 6px -4px rgba(120,90,50,.5);z-index:2}
+.cabinet:before{content:"";position:absolute;left:8%;right:8%;top:30%;height:2px;background:#D9C5A5;border-radius:2px}
+.cabinet:after{content:"";position:absolute;left:8%;right:8%;bottom:16%;height:30%;border-radius:2px;background:repeating-linear-gradient(90deg,#EFE1C9 0 6px,#E7D7BB 6px 9px)}
+.board{position:absolute;background:#FFFEF9;border:2px solid #DDC7A2;border-radius:4px;box-shadow:0 4px 8px -6px rgba(120,90,50,.8);z-index:2}
+.board i{position:absolute;left:8%;height:3px;border-radius:2px;background:#C9DCE8}
+.board i:nth-child(1){top:16%;width:70%}
+.board i:nth-child(2){top:30%;width:54%}
+.board i:nth-child(3){top:44%;width:62%;background:#E8C9A8}
+.board i:nth-child(4){top:58%;width:38%;background:#C7E0C4}
+.tv{position:absolute;background:#4F5C63;border-radius:4px;box-shadow:inset 0 0 0 2px #3D494F,0 3px 5px -4px rgba(0,0,0,.6);z-index:2}
+.tv:after{content:"";position:absolute;inset:3px;border-radius:2px;background:linear-gradient(150deg,#7C93A2,#4E6673 60%,#3E525C)}
+.tv:before{content:"";position:absolute;left:50%;bottom:-4px;width:16px;height:4px;transform:translateX(-50%);background:#8B9AA2;border-radius:0 0 2px 2px}
+.longtable{position:absolute;background:linear-gradient(#EFD5AC,#DCBC8C);border-radius:18px;box-shadow:0 7px 0 -3px rgba(160,120,80,.25),inset 0 2px 0 rgba(255,255,255,.45);z-index:2}
+.longtable:after{content:"";position:absolute;left:12%;right:12%;top:50%;height:1px;background:rgba(180,140,95,.35)}
+.chair-i{position:absolute;width:18px;height:10px;border-radius:7px;background:#DCC8A8;box-shadow:inset 0 -2px 0 rgba(0,0,0,.05);z-index:1}
+.rtable{position:absolute;border-radius:50%;background:radial-gradient(circle at 38% 32%,#F0D5AC,#D8B682);box-shadow:0 6px 0 -4px rgba(160,120,80,.3),inset 0 2px 0 rgba(255,255,255,.5);z-index:2}
+.rtable i{position:absolute;left:38%;top:34%;width:12px;height:8px;border-radius:2px 2px 2px 3px;background:#FFFDF8;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.stool{position:absolute;width:15px;height:15px;border-radius:50%;background:#DFCBA9;border:2px solid #CEB48E;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);z-index:1}
+.counter{position:absolute;border-radius:4px;background:linear-gradient(#E7CBA0,#D6B383);border:2px solid #C19D6C;box-shadow:0 5px 9px -7px rgba(120,90,50,.8);z-index:2}
+.counter:after{content:"";position:absolute;left:4%;right:4%;top:44%;height:2px;background:rgba(190,150,100,.35);border-radius:2px}
+.machine{position:absolute;border-radius:6px;background:linear-gradient(#EEF2F3,#D8DEE1);border:1px solid #C3CCD0;box-shadow:0 3px 5px -4px rgba(0,0,0,.45);z-index:3}
+.machine:before{content:"";position:absolute;left:16%;top:12%;width:68%;height:26%;border-radius:2px;background:#5D6B71}
+.machine:after{content:"";position:absolute;left:32%;top:56%;width:36%;height:26%;border-radius:2px 2px 4px 4px;background:#8B6A4C}
+.steam{position:absolute;left:50%;top:-2px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.9);opacity:0;animation:steam 3.2s infinite}
+.steam.s1{margin-left:-7px;animation-delay:.2s}
+.steam.s2{margin-left:0;animation-delay:1.1s}
+.steam.s3{margin-left:6px;animation-delay:2s}
+.menu{position:absolute;border-radius:3px;background:#4B5A50;border:2px solid #3B473E;box-shadow:0 3px 6px -4px rgba(0,0,0,.5);z-index:3;padding:12% 10%}
+.menu i{display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.65);margin-bottom:3px}
+.menu i:nth-child(2){width:76%}
+.menu i:nth-child(3){width:58%;background:rgba(255,225,170,.8)}
+.menu:after{content:"MENU";position:absolute;left:0;right:0;top:4%;text-align:center;font-size:6px;letter-spacing:.14em;color:#F5E7CB}
+.notice{position:absolute;border-radius:3px;background:#EAD7B2;border:2px solid #D5BC93;box-shadow:0 3px 6px -5px rgba(120,90,50,.8);z-index:2}
+.notice i{position:absolute;width:44%;height:32%;border-radius:1px;background:#FFFDF6;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.notice i:nth-child(1){left:8%;top:10%}
+.notice i:nth-child(2){right:8%;top:20%;background:#F7E6C6}
+.notice i:nth-child(3){left:14%;bottom:12%;background:#E7F1E2}
+.elev{position:absolute;border-radius:3px;background:linear-gradient(#E9E2D4,#D9D0BE);border:2px solid #C4B9A2;box-shadow:0 4px 7px -5px rgba(120,90,50,.7);z-index:2}
+.elev:before{content:"";position:absolute;left:50%;top:4%;bottom:4%;width:2px;transform:translateX(-50%);background:#BDB29B}
+.elev:after{content:"";position:absolute;right:-7px;top:44%;width:5px;height:9px;border-radius:2px;background:#C9BDA4;box-shadow:0 -7px 0 #C9BDA4}
+.mat{position:absolute;left:14px;top:442px;width:72px;height:40px;border-radius:4px;background:linear-gradient(#EFDDBE,#E3CDA7);border:1px solid #D3BA92;display:grid;place-items:center;font-size:8px;letter-spacing:.16em;color:#A28B6C;z-index:2}
+.mat:after{content:"";position:absolute;inset:4px;border:1px dashed #D3BA92;border-radius:2px}
+.entrance{position:absolute;left:6px;top:486px;width:88px;height:36px;display:flex;gap:2px;z-index:2}
+.entrance i{flex:1;background:linear-gradient(#E0CAA6,#D0B68E);border:1px solid #C0A57C;border-radius:3px 3px 0 0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.32)}
+.entrance i:first-child{border-right:none}
+.rug{position:absolute;border-radius:14px;background:rgba(240,214,176,.62);box-shadow:inset 0 0 0 2px rgba(255,252,244,.55),inset 0 0 0 4px rgba(224,190,148,.45);z-index:1}
+.sofa{position:absolute;border-radius:12px;background:linear-gradient(#DFA083,#D18A6C);box-shadow:0 7px 0 -5px rgba(150,100,70,.35),inset 0 2px 0 rgba(255,255,255,.28);z-index:2}
+.sofa:before{content:"";position:absolute;left:6%;right:6%;top:10%;height:34%;border-radius:8px;background:#F0C2A8}
+.sofa:after{content:"";position:absolute;left:5%;right:5%;bottom:8%;height:38%;border-radius:8px;background:#EDBCA1;box-shadow:inset 0 0 0 3px rgba(255,255,255,.16)}
+.armchair{position:absolute;border-radius:12px;background:linear-gradient(#E7AE92,#D8997A);box-shadow:0 5px 0 -4px rgba(150,100,70,.28);z-index:2}
+.armchair:before{content:"";position:absolute;inset:16% 12%;border-radius:8px;background:#F0C2A8}
+.ctable{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 34%,#EFD3A6,#D6B27E);box-shadow:0 6px 0 -4px rgba(160,120,80,.28);z-index:2}
+.ctable i{position:absolute;left:30%;top:34%;width:16px;height:11px;border-radius:1px;background:#FFFDF8;box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(-8deg)}
+.lamp{position:absolute;width:22px;height:52px;z-index:1}
+.lamp .glow{position:absolute;left:50%;top:4px;width:78px;height:78px;transform:translate(-50%,-22%);border-radius:50%;background:radial-gradient(circle,rgba(255,212,136,.42),rgba(255,212,136,0) 68%);opacity:.5;transition:opacity .6s}
+.lamp:before{content:"";position:absolute;left:50%;top:16px;bottom:0;width:2px;transform:translateX(-50%);background:#C6A47A}
+.lamp:after{content:"";position:absolute;left:50%;top:0;width:20px;height:13px;transform:translateX(-50%);border-radius:7px 7px 2px 2px;background:#F4DDAE;box-shadow:0 0 12px rgba(255,215,140,.85)}
+.arcade{position:absolute;border-radius:6px;background:#3D4656;border:2px solid #2C3442;box-shadow:0 5px 9px -6px rgba(0,0,0,.65),0 0 22px rgba(140,120,240,.22);z-index:2}
+.arcade:before{content:"";position:absolute;inset:7% 6% 24% 6%;border-radius:3px;background:linear-gradient(135deg,#6E5BC9,#3FB3C9 55%,#7ED9A6);box-shadow:inset 0 0 12px rgba(255,255,255,.35)}
+.arcade:after{content:"";position:absolute;left:10%;right:10%;bottom:7%;height:12%;border-radius:2px;background:repeating-linear-gradient(90deg,#8E7BE0 0 5px,#4FC3D6 5px 10px,#F0A9A0 10px 15px)}
+.arcade .shine{position:absolute;inset:7% 6% 24% 6%;border-radius:3px;background:linear-gradient(120deg,rgba(255,255,255,.42) 0 22%,rgba(255,255,255,0) 46%);animation:shine 5.5s infinite;z-index:1}
+.bean{position:absolute;border-radius:50%;box-shadow:inset 0 -5px 8px rgba(90,70,40,.1),0 3px 6px -5px rgba(90,70,40,.6);z-index:1}
+.bean.b1{background:radial-gradient(circle at 34% 28%,#CBD9F4,#A6B9E2)}
+.bean.b2{background:radial-gradient(circle at 34% 28%,#DCCDF2,#B9A6DE)}
+.bean.b3{background:radial-gradient(circle at 34% 28%,#F7D8C4,#E4B49A)}
+.hex{position:absolute;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(#EFD3A6,#D9B985);z-index:2}
+.hex i{position:absolute;width:9px;height:9px;border-radius:50%;box-shadow:0 1px 1px rgba(0,0,0,.18)}
+.hex i:nth-child(1){left:36%;top:34%;background:#E88F86}
+.hex i:nth-child(2){left:52%;top:46%;background:#7FA9DA}
+.hex i:nth-child(3){left:44%;top:56%;background:#8CBF7C}
+.hex i:nth-child(4){left:56%;top:32%;background:#E8C065}
+.playtag{position:absolute;right:10px;top:9px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:15px;color:#E4A0BE;opacity:.85;transform:rotate(-4deg);pointer-events:none}
+
+/* wall clock */
+.clock{position:absolute;right:9px;top:6px;width:34px;height:34px;border-radius:50%;background:#FFFDF8;border:2px solid #E2CFAF;box-shadow:0 2px 5px -4px rgba(120,90,50,.9),inset 0 0 0 1px #fff;z-index:2}
+.clock b{position:absolute;left:50%;top:50%;width:2px;height:9px;margin:-9px 0 0 -1px;background:#7C6A54;border-radius:2px;transform-origin:50% 100%}
+.clock b.h{height:7px;margin-top:-7px;background:#5C4C3A}
+.clock b.s{width:1px;margin-left:-.5px;background:#D08B6A;height:11px;margin-top:-11px}
+.clock:after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#6B5A45}
+
+/* ---------- actors ---------- */
+.actors{position:absolute;left:0;top:0;width:1000px;height:640px;z-index:8;pointer-events:none}
+.actor{position:absolute;width:42px;height:45px;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);will-change:left,top}
+.actor .body{position:absolute;left:0;bottom:0;width:42px;height:45px;transform-origin:50% 100%}
+.actor .spr{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(90,65,35,.22));transition:transform .16s}
+.actor.flip .spr{transform:scaleX(-1)}
+.actor.walking .body{animation:bob .32s infinite alternate ease-in-out}
+.actor:not(.walking) .body{animation:breathe 3.4s ease-in-out infinite}
+.actor .plate{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;background:rgba(255,253,248,.94);border:1px solid #EADCC6;color:#75634D;font-size:9px;font-weight:600;padding:1px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(90,65,35,.14);z-index:3}
+.actor .bubble{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%;opacity:0;background:#FFFDF8;border:1.5px solid #E8D8BE;border-radius:11px;padding:3px 7px;font-size:10px;line-height:1.3;color:#584938;white-space:nowrap;box-shadow:0 5px 12px -6px rgba(90,65,35,.55);pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.2,1.5,.4,1);z-index:4}
+.actor .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+.actor .bubble:after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#FFFDF8}
+.actor .bubble:before{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#E8D8BE}
+.actor.talking .plate{border-color:#D8C6A6}
+
+/* ---------- sidebar ---------- */
+.sidebar{display:grid;grid-template-rows:auto minmax(140px,1.4fr) minmax(116px,1fr) minmax(94px,.8fr);gap:9px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 22px -20px rgba(96,68,36,.85),inset 0 1px 0 #fff}
+.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
+.panel-head{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:9px 12px 7px}
+.panel-head h2{margin:0;font-size:12.5px;letter-spacing:-.01em;font-weight:800;color:#5D4C39}
+.panel-head .spacer{flex:1}
+.panel-head .hint{font-size:10px;color:#A8967C}
+.badge{font-size:9.5px;font-weight:700;color:#6C7F5C;background:#EAF4E2;border:1px solid #D8E9CB;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.badge.warm{color:#8A6A4A;background:#FBF0DC;border-color:#F0DFC2}
+.badge.busy{color:#8A5C4A;background:#FDEDE6;border-color:#F7DACD}
+
+/* controls */
+.controls{flex:0 0 auto}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 11px 10px}
+.mode{display:flex;align-items:center;gap:7px;border:1px solid #EADCC4;background:linear-gradient(#FFFDF8,#FDF6E9);border-radius:11px;padding:8px 9px;font-size:12px;font-weight:700;color:#5F4E3B;cursor:pointer;transition:.15s;text-align:left}
+.mode span{font-size:15px;line-height:1}
+.mode:hover{border-color:#DCC9A8;transform:translateY(-1px);box-shadow:0 6px 14px -10px rgba(96,68,36,.9)}
+.mode:active{transform:translateY(0)}
+.mode.on{border-color:#BBD9AE;background:linear-gradient(#F1F8EA,#E7F2DD);color:#4A6B3E;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 4px 12px -10px rgba(80,120,60,.9)}
+.autoline{display:flex;align-items:center;gap:8px;padding:0 13px 10px;font-size:10.5px;color:#8B7861}
+.switch{position:relative;width:32px;height:18px;flex:0 0 auto}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;border-radius:999px;background:#E4D6BF;transition:.18s}
+.switch i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:.18s}
+.switch input:checked + i{background:#9FD190}
+.switch input:checked + i:after{transform:translateX(14px)}
+
+/* chat */
+.chat-panel,.tasks-panel,.shelf-panel{min-height:0}
+.chat{flex:1;min-height:0;overflow-y:auto;padding:2px 11px 8px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.chips{display:flex;gap:5px;padding:0 11px 7px;flex-wrap:wrap}
+.chip{border:1px solid #EBDCC4;background:#FDF9F0;border-radius:999px;font-size:10.5px;color:#7A6750;padding:3px 9px;cursor:pointer;transition:.14s;white-space:nowrap}
+.chip:hover{background:#fff;border-color:#DCC9A8}
+.msg{display:flex;gap:6px;align-items:flex-end;max-width:100%}
+.msg .av{width:22px;height:24px;flex:0 0 auto;margin-bottom:2px}
+.msg .av svg{width:100%;height:100%;display:block}
+.msg .col{display:flex;flex-direction:column;gap:2px;min-width:0}
+.msg .who{font-size:9.5px;color:#A08C74;padding-left:2px}
+.msg .txt{background:#FBF6EC;border:1px solid #F0E4D0;border-radius:11px 11px 11px 4px;padding:6px 9px;font-size:11.5px;line-height:1.5;color:#54452F;white-space:pre-wrap;word-break:break-word}
+.msg.me{justify-content:flex-end}
+.msg.me .col{align-items:flex-end}
+.msg.me .txt{background:linear-gradient(#EFF8E8,#E6F3DC);border-color:#D4E7C4;border-radius:11px 11px 4px 11px;color:#4B6138}
+.msg.sys{justify-content:center}
+.msg.sys .txt{background:transparent;border:none;color:#A8967C;font-size:10px;padding:1px 0;text-align:center}
+.msg.typing .txt{display:flex;gap:3px;align-items:center;height:15px}
+.msg.typing .txt i{width:4px;height:4px;border-radius:50%;background:#C5B49A;animation:dots 1.1s infinite}
+.msg.typing .txt i:nth-child(2){animation-delay:.15s}
+.msg.typing .txt i:nth-child(3){animation-delay:.3s}
+.composer{flex:0 0 auto;display:flex;gap:6px;padding:8px 10px 10px;border-top:1px solid #F4E9D6;background:linear-gradient(rgba(255,253,248,0),#FFFDF8 40%)}
+.composer input{flex:1;min-width:0;border:1px solid #E9DAC2;background:#FFFDF9;border-radius:999px;padding:8px 12px;font-size:11.5px;color:var(--ink);outline:none;transition:.15s}
+.composer input::placeholder{color:#B4A28A}
+.composer input:focus{border-color:#BCD9AE;box-shadow:0 0 0 3px rgba(160,200,140,.18)}
+.composer button{flex:0 0 auto;border:none;border-radius:999px;background:linear-gradient(#8FCF82,#75B96A);color:#fff;font-size:11.5px;font-weight:800;padding:0 13px;cursor:pointer;box-shadow:0 4px 10px -6px rgba(70,120,60,.9);transition:.15s}
+.composer button:hover{filter:brightness(1.04)}
+.composer button:active{transform:scale(.97)}
+
+/* tasks */
+.tasks{overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:5px}
+.tasks-panel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(rgba(255,253,248,0),#FFFDF8);pointer-events:none}
+.task{display:flex;gap:7px;align-items:flex-start;padding:5px 6px;border-radius:10px;transition:.14s;border:1px solid transparent;cursor:pointer}
+.task:hover{background:#FBF6EC;border-color:#F2E6D2}
+.task .tick{flex:0 0 auto;width:15px;height:15px;margin-top:1px;border-radius:5px;border:1.5px solid #DCC9A8;background:#fff;display:grid;place-items:center;color:#fff;font-size:9px;line-height:1;transition:.15s}
+.task.done .tick{background:#9FD190;border-color:#8AC47C}
+.task.done .ttl{text-decoration:line-through;color:#AC9C86}
+.tmain{min-width:0;flex:1}
+.ttl{font-size:11px;line-height:1.35;color:#54452F;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tmeta{display:flex;align-items:center;gap:5px;margin:3px 0 4px;font-size:9.5px;color:#A08C74}
+.who-chip{font-size:9px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid transparent}
+.who-chip.p{color:#4E7F45;background:#EAF5E2;border-color:#D6EAC8}
+.who-chip.m{color:#46709B;background:#E7F1FA;border-color:#D2E5F5}
+.who-chip.a{color:#A3654F;background:#FCEDE6;border-color:#F6DCCF}
+.tbar{height:4px;border-radius:3px;background:#F2E7D6;overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#A6D79A,#7EC47F);transition:width .6s ease}
+.task.who-m .tbar i{background:linear-gradient(90deg,#B7D8F1,#8FC1E8)}
+.task.who-a .tbar i{background:linear-gradient(90deg,#F8CFC0,#F4B49E)}
+.task.done .tbar i{background:#D9E7D2}
+
+/* shelf */
+.shelf-panel.pulse{animation:pulsePanel 1.1s ease-out 2}
+.drop{margin:0 10px 7px;border:1.5px dashed #E0CEB0;border-radius:11px;padding:8px 9px;background:#FDF8EE;text-align:center;font-size:10.5px;color:#A08C74;transition:.15s}
+.drop.over{border-color:#A9CE97;background:#F2F9EC;color:#5E7C4C}
+.drop b{color:#6E8A5A}
+.drop button{border:none;background:none;color:#5E8A4E;font-size:10.5px;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+.filelist{overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:3px}
+.file{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:9px;cursor:pointer;transition:.13s;min-width:0}
+.file:hover{background:#FBF6EC}
+.ficon{flex:0 0 auto;width:22px;height:22px;border-radius:6px;background:#F6EAD6;display:grid;place-items:center;font-size:11px}
+.fmain{min-width:0;flex:1}
+.fname{font-size:10.5px;color:#5B4B37;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmeta{font-size:9px;color:#AC9A82}
+.fdel{flex:0 0 auto;border:none;background:none;color:#C6B49A;font-size:11px;cursor:pointer;padding:1px 4px;border-radius:5px}
+.fdel:hover{background:#F7E7DC;color:#C4714F}
+.empty{font-size:10.5px;color:#B3A188;text-align:center;padding:6px 10px 10px;line-height:1.5}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(60,44,26,.42);backdrop-filter:blur(3px);padding:24px}
+.modal[hidden]{display:none}
+.modal-card{width:min(620px,94vw);max-height:84vh;display:flex;flex-direction:column;background:#FFFDF8;border-radius:16px;box-shadow:0 30px 60px -30px rgba(40,28,14,.7);overflow:hidden;animation:pop .18s ease-out}
+.modal-head{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #F0E4D0}
+.modal-head strong{font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-head button{border:none;background:#F6EAD6;border-radius:8px;width:24px;height:24px;cursor:pointer;color:#8A7458}
+.modal-body{overflow:auto;padding:14px;font-size:12px;color:#54452F;line-height:1.6}
+.modal-body img{max-width:100%;display:block;margin:0 auto;border-radius:10px;box-shadow:var(--shadow)}
+.modal-body pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.6;background:#FBF6EC;border:1px solid #F0E4D0;border-radius:10px;padding:10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:#4C3D2C;color:#FFF7E8;font-size:11.5px;padding:8px 15px;border-radius:999px;box-shadow:0 14px 30px -16px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:.22s;z-index:120}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* keyframes */
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(126,196,127,.7)}70%{box-shadow:0 0 0 7px rgba(126,196,127,0)}100%{box-shadow:0 0 0 0 rgba(126,196,127,0)}}
+@keyframes bob{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(-4px) rotate(2.5deg)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025) translateY(-.5px)}}
+@keyframes steam{0%{opacity:0;transform:translateY(2px) scale(.7)}30%{opacity:.85}100%{opacity:0;transform:translateY(-16px) scale(1.25)}}
+@keyframes shine{0%,72%{opacity:.75;transform:translateX(-8%)}100%{opacity:0;transform:translateX(10%)}}
+@keyframes dots{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
+@keyframes pulsePanel{0%{box-shadow:0 0 0 0 rgba(126,196,127,.55)}100%{box-shadow:0 0 0 12px rgba(126,196,127,0)}}
+
+/* night mood */
+.plan.night .glass{background:linear-gradient(#25324E 0%,#3B5170 58%,#5D7495 100%)}
+.plan.night .stars{opacity:.9}
+.plan.night .sun{background:#F4EFDA;right:auto;left:150px;top:22px;box-shadow:0 0 24px 8px rgba(240,236,205,.35)}
+.plan.night .cloud{opacity:.10}
+.plan.night .far{filter:brightness(.5)}
+.plan.night .hill{filter:brightness(.42)}
+.plan.night .tree{filter:brightness(.5)}
+.plan.night .lamp .glow{opacity:1}
+.plan.night .room{filter:brightness(.88) saturate(.9)}
+.plan.night .window-wall{box-shadow:0 10px 30px -18px rgba(120,160,220,.9)}
+.plan.night .arcade{box-shadow:0 5px 9px -6px rgba(0,0,0,.8),0 0 26px rgba(150,130,255,.5)}
+.plan.night .entrance i{filter:brightness(.82)}
+
+/* responsive */
+@media (max-width:1180px){
+  .stage{grid-template-columns:minmax(0,1fr) 344px}
+  .brand .sub{display:none}
+}
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh;padding:10px}
+  .stage{grid-template-columns:1fr;gap:10px}
+  .leftcol{height:auto}
+  .plan-frame{height:min(64vw,380px);flex:0 0 auto}
+  .sidebar{display:flex;flex-direction:column;min-height:auto;gap:8px}
+  .chat-panel{height:320px;flex:0 0 auto}
+  .tasks-panel{height:auto;max-height:none}
+  .shelf-panel{height:auto;max-height:none}
+  .tasks{max-height:190px}
+  .filelist{max-height:170px}
+  .brand h1{font-size:15px}
+  .live{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="brand">
+      <h1>🏢 나의 비서실</h1>
+      <span class="sub">피클 · 모아 · 알림이 함께 일하는 공간</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="ghost-btn" id="guideBtn" type="button">💡 사용법</button>
+    <div class="live"><span class="dot-live"></span><span id="liveText">비서실 운영 중</span></div>
+  </header>
+
+  <main class="stage">
+    <div class="leftcol">
+      <div class="plan-frame" id="planFrame">
+        <div class="plan" id="plan">
+          <!-- window wall -->
+          <div class="window-wall">
+            <div class="glass">
+              <div class="stars"></div>
+              <div class="sun"></div>
+              <div class="cloud c1"></div>
+              <div class="cloud c2"></div>
+              <div class="cloud c3"></div>
+              <div class="far"></div>
+              <div class="far far-2"></div>
+              <div class="hill"></div>
+              <div class="tree" style="left:40px;bottom:12px;width:36px;height:36px"></div>
+              <div class="tree" style="left:120px;bottom:16px;width:26px;height:26px"></div>
+              <div class="tree" style="left:330px;bottom:12px;width:32px;height:32px"></div>
+              <div class="tree" style="left:460px;bottom:18px;width:24px;height:24px"></div>
+              <div class="tree" style="left:640px;bottom:12px;width:34px;height:34px"></div>
+              <div class="tree" style="left:790px;bottom:16px;width:26px;height:26px"></div>
+              <div class="tree" style="left:900px;bottom:12px;width:32px;height:32px"></div>
+            </div>
+            <div class="mull" style="left:14px"></div>
+            <div class="mull" style="left:256px"></div>
+            <div class="mull" style="left:498px"></div>
+            <div class="mull" style="left:740px"></div>
+            <div class="mull" style="left:980px"></div>
+            <div class="sill"></div>
+          </div>
+
+          <!-- rooms -->
+          <div class="rooms">
+            <!-- 1. open office -->
+            <section class="room floor-office" id="room-office" data-room="office" style="left:0;width:250px">
+              <div class="head"><span class="ic">🖥️</span>오픈형 사무실</div>
+              <div class="clock" id="wallClock"><b class="h"></b><b class="m"></b><b class="s"></b></div>
+
+              <div class="desk" style="left:16px;top:44px;width:64px">
+                <div class="mon"></div><div class="surf"></div><div class="chair"></div><div class="num"><b>1</b>피클</div>
+              </div>
+              <div class="desk" style="left:93px;top:44px;width:64px">
+                <div class="mon"></div><div class="surf"></div><div class="chair"></div><div class="num"><b>2</b>문서비서</div>
+              </div>
+              <div class="desk" style="left:170px;top:44px;width:64px">
+                <div class="mon"></div><div class="surf"></div><div class="chair"></div><div class="num"><b>3</b>일정비서</div>
+              </div>
+              <div class="desk" style="left:30px;top:176px;width:64px">
+                <div class="mon"></div><div class="surf"></div><div class="chair"></div><div class="num"><b>4</b>예비석</div>
+              </div>
+              <div class="desk" style="left:110px;top:176px;width:64px">
+                <div class="mon"></div><div class="surf"></div><div class="chair"></div><div class="num"><b>5</b>예비석</div>
+              </div>
+
+              <div class="shelf" data-action="shelf" style="left:14px;top:356px;width:78px;height:80px" title="첨부파일 책꽂이 열기">
+                <div class="row" style="top:9%"></div>
+                <div class="row" style="top:40%"></div>
+                <div class="row" style="top:71%"></div>
+              </div>
+              <div class="cabinet" style="left:152px;top:362px;width:76px;height:48px"></div>
+              <div class="plant" style="left:14px;top:452px;width:30px;height:34px"></div>
+              <div class="plant" style="left:206px;top:452px;width:30px;height:34px"></div>
+              <div class="plant" style="left:196px;top:250px;width:22px;height:26px"></div>
+              <div class="rug" style="left:110px;top:432px;width:104px;height:78px"></div>
+              <div class="armchair" style="left:126px;top:446px;width:44px;height:40px"></div>
+              <div class="ctable" style="left:176px;top:456px;width:30px;height:26px"><i></i></div>
+            </section>
+
+            <!-- 2. meeting room -->
+            <section class="room floor-meeting" id="room-meeting" data-room="meeting" style="left:250px;width:205px">
+              <div class="head"><span class="ic">🗣️</span>다용도 회의실</div>
+              <div class="board" style="left:14px;top:42px;width:86px;height:58px">
+                <i></i><i></i><i></i><i></i>
+              </div>
+              <div class="tv" style="left:114px;top:48px;width:66px;height:46px"></div>
+
+              <div class="longtable" style="left:28px;top:160px;width:150px;height:70px"></div>
+              <div class="rug" style="left:24px;top:148px;width:162px;height:140px"></div>
+              <div class="chair-i" style="left:46px;top:150px"></div>
+              <div class="chair-i" style="left:93px;top:150px"></div>
+              <div class="chair-i" style="left:140px;top:150px"></div>
+              <div class="chair-i" style="left:46px;top:232px"></div>
+              <div class="chair-i" style="left:93px;top:232px"></div>
+              <div class="chair-i" style="left:140px;top:232px"></div>
+              <div class="chair-i" style="left:14px;top:190px"></div>
+              <div class="chair-i" style="left:174px;top:190px"></div>
+
+              <div class="plant" style="left:14px;top:392px;width:28px;height:32px"></div>
+              <div class="cabinet" style="left:104px;top:394px;width:82px;height:42px"></div>
+              <div class="plant" style="left:172px;top:470px;width:24px;height:28px"></div>
+              <div class="shelf" style="left:14px;top:446px;width:78px;height:62px">
+                <div class="row" style="top:10%"></div>
+                <div class="row" style="top:44%"></div>
+                <div class="row" style="top:76%"></div>
+              </div>
+            </section>
+
+            <!-- 3. self cafe -->
+            <section class="room floor-cafe" id="room-cafe" data-room="cafe" style="left:455px;width:135px">
+              <div class="head"><span class="ic">☕</span>셀프카페</div>
+              <div class="counter" style="left:6px;top:44px;width:122px;height:48px"></div>
+              <div class="machine" style="left:12px;top:30px;width:36px;height:44px">
+                <i class="steam s1"></i><i class="steam s2"></i><i class="steam s3"></i>
+              </div>
+              <div class="menu" style="left:76px;top:24px;width:48px;height:48px"><i></i><i></i><i></i></div>
+
+              <div class="rtable" style="left:42px;top:156px;width:48px;height:48px"><i></i></div>
+              <div class="stool" style="left:33px;top:206px"></div>
+              <div class="stool" style="left:85px;top:206px"></div>
+              <div class="stool" style="left:58px;top:142px"></div>
+              <div class="stool" style="left:58px;top:220px"></div>
+
+              <div class="rtable" style="left:42px;top:326px;width:48px;height:48px"><i></i></div>
+              <div class="stool" style="left:33px;top:376px"></div>
+              <div class="stool" style="left:85px;top:376px"></div>
+              <div class="stool" style="left:58px;top:312px"></div>
+
+              <div class="shelf" style="left:110px;top:392px;width:18px;height:64px"></div>
+              <div class="plant" style="left:12px;top:418px;width:28px;height:32px"></div>
+              <div class="plant" style="left:24px;top:470px;width:22px;height:26px"></div>
+              <div class="shelf" style="left:104px;top:150px;width:20px;height:66px"></div>
+              <div class="rug" style="left:20px;top:150px;width:96px;height:150px"></div>
+            </section>
+
+            <!-- 4. hall / lobby -->
+            <section class="room floor-hall room-no-bottom" id="room-hall" data-room="hall" style="left:590px;width:100px">
+              <div class="notice" style="left:8px;top:190px;width:26px;height:58px"><i></i><i></i><i></i></div>
+              <div class="elev" style="left:52px;top:330px;width:42px;height:64px"></div>
+              <div class="plant" style="left:8px;top:120px;width:24px;height:28px"></div>
+              <div class="cabinet" style="left:58px;top:118px;width:32px;height:78px"></div>
+              <div class="mat" id="welcomeMat">WELCOME</div>
+              <div class="entrance"><i></i><i></i></div>
+            </section>
+
+            <!-- 5. lounge -->
+            <section class="room floor-lounge" id="room-lounge" data-room="lounge" style="left:690px;width:160px">
+              <div class="head"><span class="ic">🛋️</span>사랑방</div>
+              <div class="rug" style="left:10px;top:150px;width:140px;height:212px"></div>
+              <div class="sofa" style="left:14px;top:52px;width:100px;height:56px"></div>
+              <div class="armchair" style="left:116px;top:96px;width:38px;height:44px"></div>
+              <div class="lamp" style="left:126px;top:150px"><span class="glow"></span></div>
+              <div class="ctable" style="left:48px;top:186px;width:64px;height:42px"><i></i></div>
+              <div class="shelf" style="left:10px;top:380px;width:74px;height:82px">
+                <div class="row" style="top:10%"></div>
+                <div class="row" style="top:40%"></div>
+                <div class="row" style="top:70%"></div>
+              </div>
+              <div class="plant" style="left:120px;top:400px;width:30px;height:34px"></div>
+              <div class="plant" style="left:118px;top:460px;width:22px;height:26px"></div>
+              <div class="stool" style="left:126px;top:250px"></div>
+              <div class="ctable" style="left:124px;top:186px;width:30px;height:26px"><i></i></div>
+            </section>
+
+            <!-- 6. play room -->
+            <section class="room floor-play last" id="room-play" data-room="play" style="left:850px;width:150px">
+              <div class="head"><span class="ic">🎮</span>놀이공간</div>
+              <div class="playtag">PLAY</div>
+              <div class="arcade" style="left:14px;top:40px;width:96px;height:58px"><span class="shine"></span></div>
+              <div class="bean b1" style="left:30px;top:108px;width:44px;height:28px"></div>
+              <div class="hex" style="left:38px;top:172px;width:80px;height:76px">
+                <i></i><i></i><i></i><i></i>
+              </div>
+              <div class="stool" style="left:71px;top:156px"></div>
+              <div class="stool" style="left:71px;top:252px"></div>
+              <div class="stool" style="left:28px;top:204px"></div>
+              <div class="stool" style="left:114px;top:204px"></div>
+              <div class="bean b2" style="left:20px;top:326px;width:36px;height:24px"></div>
+              <div class="bean b3" style="left:96px;top:326px;width:36px;height:24px"></div>
+              <div class="shelf" style="left:14px;top:398px;width:80px;height:84px">
+                <div class="row" style="top:10%"></div>
+                <div class="row" style="top:40%"></div>
+                <div class="row" style="top:70%"></div>
+              </div>
+              <div class="plant" style="left:112px;top:430px;width:28px;height:32px"></div>
+              <div class="bean b1" style="left:34px;top:300px;width:34px;height:22px"></div>
+            </section>
+          </div>
+
+          <!-- doorways -->
+          <div class="doors">
+            <div class="door" style="left:247px"></div>
+            <div class="door" style="left:452px"></div>
+            <div class="door" style="left:587px"></div>
+            <div class="door" style="left:687px"></div>
+            <div class="door" style="left:847px"></div>
+          </div>
+
+          <!-- actors layer -->
+          <div class="actors" id="actors"></div>
+        </div>
+      </div>
+
+      <div class="caption">
+        <span><b>💡 방을 클릭</b>하면 비서가 달려갑니다</span>
+        <span class="sep"></span>
+        <span><b>이름표</b>를 눌러 말을 걸어보세요</span>
+        <span class="sep"></span>
+        <span>📚 책장을 누르면 첨부파일 책꽂이가 열려요</span>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <section class="card panel controls">
+        <div class="panel-head">
+          <h2>🎛️ 비서실 컨트롤</h2>
+          <div class="spacer"></div>
+          <span class="badge" id="modeBadge">자동 일과</span>
+        </div>
+        <div class="modes">
+          <button class="mode" type="button" data-mode="meeting"><span>📢</span>회의 소집</button>
+          <button class="mode" type="button" data-mode="work"><span>💼</span>업무 복귀</button>
+          <button class="mode" type="button" data-mode="cafe"><span>☕</span>카페 티타임</button>
+          <button class="mode" type="button" data-mode="rest"><span>🎮</span>휴식 시간</button>
+        </div>
+        <label class="autoline">
+          <span class="switch"><input type="checkbox" id="autoToggle" checked><i></i></span>
+          자동 일과 — 알아서 돌아다니기
+        </label>
+      </section>
+
+      <section class="card panel chat-panel">
+        <div class="panel-head">
+          <h2>💬 비서실 채팅</h2>
+          <div class="spacer"></div>
+          <span class="hint">업무를 지시해 보세요</span>
+        </div>
+        <div class="chips" id="chips">
+          <button class="chip" type="button">주간 미팅 식당 예약</button>
+          <button class="chip" type="button">원고 검토 정리</button>
+          <button class="chip" type="button">오늘 일정 정리</button>
+          <button class="chip" type="button">커피 한잔</button>
+        </div>
+        <div class="chat" id="chat"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <input id="msgInput" type="text" placeholder="예: 이번 주 미팅 예약 확인해줘" maxlength="160" aria-label="업무 지시">
+          <button type="submit">전송</button>
+        </form>
+      </section>
+
+      <section class="card panel tasks-panel">
+        <div class="panel-head">
+          <h2>📋 진행 중 업무</h2>
+          <div class="spacer"></div>
+          <span class="badge warm" id="taskBadge">5건</span>
+        </div>
+        <div class="tasks" id="tasks"></div>
+      </section>
+
+      <section class="card panel shelf-panel" id="shelfPanel">
+        <div class="panel-head">
+          <h2>📚 첨부파일 책꽂이</h2>
+          <div class="spacer"></div>
+          <span class="badge" id="shelfBadge">0권</span>
+        </div>
+        <div class="drop" id="drop">
+          파일을 끌어다 놓거나 <button type="button" id="pickBtn">파일 선택</button>
+          <input type="file" id="fileInput" multiple hidden>
+        </div>
+        <div class="filelist" id="filelist"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <strong id="modalTitle">파일</strong>
+      <button type="button" id="modalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<noscript><p style="padding:20px">이 비서실은 자바스크립트가 필요해요.</p></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     0. small helpers
+     ============================================================ */
+  var $ = function(sel, root){ return (root || document).querySelector(sel); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function rand(n){ return Math.random() * n; }
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+  var plan = $('#plan');
+  var planFrame = $('#planFrame');
+  var actorsLayer = $('#actors');
+  var chatEl = $('#chat');
+  var inputEl = $('#msgInput');
+  var toastEl = $('#toast');
+  var modal = $('#modal');
+  var modalTitle = $('#modalTitle');
+  var modalBody = $('#modalBody');
+
+  /* ============================================================
+     1. character artwork (pure SVG, no external assets)
+     ============================================================ */
+  var ART = {
+    pickle:
+      '<svg class="spr" viewBox="0 0 60 62" aria-hidden="true">' +
+        '<ellipse cx="20" cy="53" rx="6.4" ry="3.8" fill="#57A057"/>' +
+        '<ellipse cx="40" cy="53" rx="6.4" ry="3.8" fill="#57A057"/>' +
+        '<rect x="1" y="27" width="12" height="7" rx="3.5" fill="#6DB86B"/>' +
+        '<rect x="47" y="27" width="12" height="7" rx="3.5" fill="#6DB86B"/>' +
+        '<rect x="6" y="6" width="48" height="20" rx="10" fill="#7EC47F"/>' +
+        '<rect x="12" y="19" width="12" height="32" rx="6" fill="#7EC47F"/>' +
+        '<rect x="36" y="19" width="12" height="32" rx="6" fill="#7EC47F"/>' +
+        '<rect x="12" y="39" width="36" height="12" rx="6" fill="#7EC47F"/>' +
+        '<rect x="11" y="9" width="17" height="3.6" rx="1.8" fill="#A6DD9F" opacity=".75"/>' +
+        '<path d="M30 7 q3 -6 8 -5 q-1 6 -7 6z" fill="#8FD07E"/>' +
+        '<rect x="12" y="41" width="36" height="3" rx="1.5" fill="#6BB56D" opacity=".55"/>' +
+        '<ellipse cx="23" cy="16.5" rx="3.2" ry="3.6" fill="#3B3226"/>' +
+        '<ellipse cx="37" cy="16.5" rx="3.2" ry="3.6" fill="#3B3226"/>' +
+        '<circle cx="24.1" cy="15.3" r="1.1" fill="#fff"/>' +
+        '<circle cx="38.1" cy="15.3" r="1.1" fill="#fff"/>' +
+        '<path d="M27.6 21.6 q2.4 2 4.8 0" stroke="#3B3226" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="14.5" cy="20.6" rx="2.6" ry="1.6" fill="#F7A9A9" opacity=".6"/>' +
+        '<ellipse cx="45.5" cy="20.6" rx="2.6" ry="1.6" fill="#F7A9A9" opacity=".6"/>' +
+      '</svg>',
+
+    moa:
+      '<svg class="spr" viewBox="0 0 60 62" aria-hidden="true">' +
+        '<ellipse cx="21" cy="53" rx="6" ry="3.6" fill="#6EA6D6"/>' +
+        '<ellipse cx="39" cy="53" rx="6" ry="3.6" fill="#6EA6D6"/>' +
+        '<rect x="2" y="26" width="11" height="7" rx="3.5" fill="#7FB4DF"/>' +
+        '<rect x="47" y="26" width="11" height="7" rx="3.5" fill="#7FB4DF"/>' +
+        '<rect x="7" y="5" width="46" height="45" rx="13" fill="#8FC1E8"/>' +
+        '<rect x="14" y="12" width="32" height="30" rx="9" fill="#C6E4F8"/>' +
+        '<rect x="10" y="7" width="16" height="3.4" rx="1.7" fill="#B7DFF7" opacity=".9"/>' +
+        '<ellipse cx="24" cy="26" rx="3" ry="3.4" fill="#3B3226"/>' +
+        '<ellipse cx="36" cy="26" rx="3" ry="3.4" fill="#3B3226"/>' +
+        '<circle cx="25" cy="24.9" r="1" fill="#fff"/>' +
+        '<circle cx="37" cy="24.9" r="1" fill="#fff"/>' +
+        '<path d="M27.6 31.4 q2.4 1.9 4.8 0" stroke="#3B3226" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="17" cy="30.4" rx="2.3" ry="1.5" fill="#F4A9A9" opacity=".55"/>' +
+        '<ellipse cx="43" cy="30.4" rx="2.3" ry="1.5" fill="#F4A9A9" opacity=".55"/>' +
+        '<g transform="rotate(34 49 15)"><rect x="46.6" y="6" width="4.6" height="15" rx="1.2" fill="#F2C46B"/><path d="M46.6 21h4.6l-2.3 4z" fill="#E2A86A"/></g>' +
+      '</svg>',
+
+    alrim:
+      '<svg class="spr" viewBox="0 0 60 62" aria-hidden="true">' +
+        '<ellipse cx="20" cy="53" rx="6.2" ry="3.7" fill="#DC8D77"/>' +
+        '<ellipse cx="40" cy="53" rx="6.2" ry="3.7" fill="#DC8D77"/>' +
+        '<rect x="1" y="26" width="11" height="7" rx="3.5" fill="#E89C86"/>' +
+        '<rect x="48" y="26" width="11" height="7" rx="3.5" fill="#E89C86"/>' +
+        '<circle cx="30" cy="29" r="22" fill="#F4B49E"/>' +
+        '<circle cx="30" cy="29" r="15.4" fill="#FCD9CB"/>' +
+        '<path d="M12 20 a22 22 0 0 1 16 -12" stroke="#FBD0C0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>' +
+        '<ellipse cx="24" cy="27" rx="3" ry="3.4" fill="#3B3226"/>' +
+        '<ellipse cx="36" cy="27" rx="3" ry="3.4" fill="#3B3226"/>' +
+        '<circle cx="25" cy="25.9" r="1" fill="#fff"/>' +
+        '<circle cx="37" cy="25.9" r="1" fill="#fff"/>' +
+        '<path d="M27.5 32.6 q2.5 2 5 0" stroke="#3B3226" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="17.5" cy="31.6" rx="2.2" ry="1.4" fill="#F08C86" opacity=".45"/>' +
+        '<ellipse cx="42.5" cy="31.6" rx="2.2" ry="1.4" fill="#F08C86" opacity=".45"/>' +
+        '<circle cx="47" cy="12" r="3.2" fill="#F6D06E" stroke="#E8BC55" stroke-width="1"/>' +
+      '</svg>'
+  };
+
+  var NAMES = { pickle:'피클', moa:'모아', alrim:'알림' };
+
+  /* ============================================================
+     2. geometry — rooms, spots, walking routes
+     ============================================================ */
+  var LANE = 419;               // the corridor line every doorway sits on
+  var ACTOR_SPEED = 165;        // plan px per second
+
+  var SPOTS = {
+    'desk-pickle':  { x:48,  y:108, room:'office' },
+    'desk-moa':     { x:125, y:108, room:'office' },
+    'desk-alrim':   { x:202, y:108, room:'office' },
+    'desk-4':       { x:62,  y:240, room:'office' },
+    'desk-5':       { x:142, y:240, room:'office' },
+    'office-plant': { x:218, y:490, room:'office' },
+
+    'meet-1': { x:58,  y:144, room:'meeting' },
+    'meet-2': { x:146, y:144, room:'meeting' },
+    'meet-3': { x:102, y:252, room:'meeting' },
+    'meet-4': { x:32,  y:196, room:'meeting' },
+    'meet-5': { x:174, y:196, room:'meeting' },
+    'meet-6': { x:58,  y:252, room:'meeting' },
+    'meet-7': { x:146, y:252, room:'meeting' },
+    'meet-8': { x:102, y:144, room:'meeting' },
+
+    'cafe-1':  { x:100, y:186, room:'cafe' },
+    'cafe-2':  { x:30,  y:356, room:'cafe' },
+    'cafe-3':  { x:100, y:356, room:'cafe' },
+    'cafe-bar':{ x:66,  y:118, room:'cafe' },
+
+    'hall-window': { x:50, y:60,  room:'hall' },
+    'hall-elev':   { x:72, y:330, room:'hall' },
+    'hall-mat':    { x:50, y:482, room:'hall' },
+
+    'lounge-sofa':  { x:64,  y:130, room:'lounge' },
+    'lounge-chair': { x:134, y:150, room:'lounge' },
+    'lounge-table': { x:78,  y:244, room:'lounge' },
+    'lounge-shelf': { x:46,  y:372, room:'lounge' },
+
+    'play-arcade': { x:60, y:112, room:'play' },
+    'play-table':  { x:78, y:262, room:'play' },
+    'play-bean':   { x:38, y:342, room:'play' },
+    'play-shelf':  { x:54, y:392, room:'play' }
+  };
+
+  var ROOM_TOP = 118;
+  var ROOM_X = { office:0, meeting:250, cafe:455, hall:590, lounge:690, play:850 };
+  // absolute plan coordinates for every spot
+  Object.keys(SPOTS).forEach(function(k){
+    SPOTS[k].ax = ROOM_X[SPOTS[k].room] + SPOTS[k].x;
+    SPOTS[k].ay = SPOTS[k].y + ROOM_TOP;
+  });
+
+  var RULES_ROOM = {
+    office:  ['desk-pickle','desk-moa','desk-alrim','desk-4','desk-5'],
+    meeting: ['meet-1','meet-2','meet-3','meet-4','meet-5'],
+    cafe:    ['cafe-bar','cafe-1','cafe-2','cafe-3'],
+    hall:    ['hall-mat','hall-window','hall-elev'],
+    lounge:  ['lounge-sofa','lounge-chair','lounge-table','lounge-shelf'],
+    play:    ['play-arcade','play-table','play-bean','play-shelf']
+  };
+
+  /* ============================================================
+     3. actors
+     ============================================================ */
+  var ACT = {};
+  var actorList = [];
+  var state = { mode:'auto', auto:true, chatBusy:false, rr:0 };
+
+  function makeActor(id, spotKey){
+    var node = el('div', 'actor');
+    node.id = 'actor-' + id;
+    node.style.left = '0px';
+    node.style.top = '0px';
+    node.innerHTML = '<div class="bubble"></div><div class="body">' + ART[id] + '</div><div class="plate">' + NAMES[id] + '</div>';
+    actorsLayer.appendChild(node);
+
+    var spot = SPOTS[spotKey];
+    var a = {
+      id: id,
+      index: actorList.length,
+      name: NAMES[id],
+      el: node,
+      bubbleEl: $('.bubble', node),
+      x: spot.ax,
+      y: spot.ay,
+      room: spot.room,
+      home: spotKey,
+      path: [],
+      onArrive: null,
+      idleAt: Date.now() + 5000 + actorList.length * 3500,
+      bubT: 0,
+      last: '',
+      talkAt: 0
+    };
+    a.el.style.left = a.x + 'px';
+    a.el.style.top = a.y + 'px';
+    a.el.style.zIndex = String(10 + Math.round(a.y / 6));
+
+    a.el.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      talkTo(a);
+    });
+
+    ACT[id] = a;
+    actorList.push(a);
+    return a;
+  }
+
+  function bubble(a, text, ms){
+    var b = a.bubbleEl;
+    b.textContent = text;
+    b.classList.add('show');
+    clampBubble(a);
+    requestAnimationFrame(function(){ clampBubble(a); });
+    clearTimeout(a.bubT);
+    if (!ms) ms = 4200;
+    if (ms < 600000){
+      a.bubT = setTimeout(function(){ b.classList.remove('show'); }, ms);
+    }
+  }
+
+  function clampBubble(a){
+    var b = a.bubbleEl;
+    var w = b.offsetWidth || 80;
+    var half = w / 2;
+    var cx = clamp(a.x, half + 10, 990 - half);
+    b.style.left = 'calc(50% + ' + (cx - a.x) + 'px)';
+  }
+
+  function hideBubble(a){
+    clearTimeout(a.bubT);
+    a.bubbleEl.classList.remove('show');
+  }
+
+  function goTo(a, spotKey, opts){
+    var s = SPOTS[spotKey];
+    if (!s) return;
+    opts = opts || {};
+    var tx = s.ax;
+    var ty = s.ay;
+    var pts = [];
+
+    if (a.room !== s.room){
+      // walk to the corridor line inside the current room, along it, then in
+      pts.push({ x: a.x, y: LANE });
+      pts.push({ x: tx, y: LANE });
+    }
+    pts.push({ x: tx, y: ty });
+
+    a.path = pts;
+    a.onArrive = function(){
+      a.room = s.room;
+      a.el.classList.remove('walking');
+      if (opts.say) bubble(a, opts.say, opts.hold ? 900000 : 4600);
+      a.idleAt = Date.now() + (opts.quick ? 1800 : 7000) + rand(5000);
+      if (opts.done) opts.done();
+    };
+
+    if (distance(a, tx, ty) < 2){
+      a.x = tx; a.y = ty;
+      a.el.style.left = a.x + 'px';
+      a.el.style.top = a.y + 'px';
+      a.path = [];
+      a.el.classList.remove('walking');
+      a.room = s.room;
+      if (opts.say) bubble(a, opts.say, opts.hold ? 900000 : 4600);
+      a.idleAt = Date.now() + 7000 + rand(5000);
+      if (opts.done) opts.done();
+      return;
+    }
+    a.el.classList.add('walking');
+    if (opts.say) bubble(a, opts.say);
+  }
+
+  function distance(a, x, y){
+    var dx = x - a.x, dy = y - a.y;
+    return Math.sqrt(dx*dx + dy*dy);
+  }
+
+  function step(a, dt){
+    if (!a.path.length) return;
+    var budget = ACTOR_SPEED * dt;
+    var guard = 0;
+    while (budget > 0 && a.path.length && guard < 8){
+      guard++;
+      var t = a.path[0];
+      var dx = t.x - a.x, dy = t.y - a.y;
+      var d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 0.6){
+        a.x = t.x; a.y = t.y;
+        a.path.shift();
+        continue;
+      }
+      var s = Math.min(d, budget);
+      a.x += dx / d * s;
+      a.y += dy / d * s;
+      budget -= s;
+      if (Math.abs(dx) > 0.4) a.el.classList.toggle('flip', dx < 0);
+    }
+    a.el.style.left = a.x.toFixed(1) + 'px';
+    a.el.style.top = a.y.toFixed(1) + 'px';
+    a.el.style.zIndex = String(10 + Math.round(a.y / 6));
+
+    if (!a.path.length){
+      var done = a.onArrive;
+      a.onArrive = null;
+      a.el.classList.remove('walking');
+      if (done) done();
+    }
+  }
+
+  /* ============================================================
+     4. daily routines
+     ============================================================ */
+  var ROUTINE = {
+    pickle: [
+      { spot:'desk-pickle',  say:'주간 일정 점검 중' },
+      { spot:'desk-pickle',  say:'오늘 할 일 정리 중' },
+      { spot:'lounge-sofa',  say:'손님 맞을 준비' },
+      { spot:'cafe-1',       say:'커피 한 잔 ☕' },
+      { spot:'hall-window',  say:'창밖 구경 중' },
+      { spot:'lounge-table', say:'미팅 예약 확인 중' },
+      { spot:'meet-1',       say:'회의 안건 정리' },
+      { spot:'desk-pickle',  say:'보고서 초안 검토 중' }
+    ],
+    moa: [
+      { spot:'desk-moa',   say:'문서 초안 정리 중' },
+      { spot:'desk-moa',   say:'기획안 다듬는 중' },
+      { spot:'meet-2',     say:'회의 자료 준비' },
+      { spot:'play-table', say:'보드게임 한 판!' },
+      { spot:'cafe-2',     say:'카페라테 충전' },
+      { spot:'play-arcade',say:'리듬게임 도전!' },
+      { spot:'lounge-shelf',say:'자료 찾아보는 중' },
+      { spot:'desk-moa',   say:'자료 목록 확인 중' }
+    ],
+    alrim: [
+      { spot:'desk-alrim',  say:'오늘 일정 확인 중' },
+      { spot:'desk-alrim',  say:'메일함 훑는 중' },
+      { spot:'cafe-bar',    say:'아메리카노 한 잔' },
+      { spot:'hall-elev',   say:'층간 이동 중' },
+      { spot:'hall-mat',    say:'손님 맞을 준비' },
+      { spot:'lounge-chair',say:'저녁 약속 몇 시로 할까요?' },
+      { spot:'desk-alrim',  say:'이번 주 마감 두 건!' },
+      { spot:'play-bean',   say:'잠깐 눈 붙이는 중' }
+    ]
+  };
+
+  var MEET_SPOTS = ['meet-1', 'meet-2', 'meet-3'];
+  var MEET_LINES = [
+    { who:'pickle', say:'보고서 초안, 이번 주까지!' },
+    { who:'moa',    say:'체크리스트 정리했어요' },
+    { who:'alrim',  say:'저녁 약속 몇 시로 할까요?' },
+    { who:'pickle', say:'경비 정산도 잊지 마세요' },
+    { who:'moa',    say:'검토 의견 초안 올릴게요' },
+    { who:'alrim',  say:'이번 주 일정 정리 끝!' },
+    { who:'pickle', say:'좋아요, 오늘도 화이팅!' }
+  ];
+  var chatterT = null;
+  var chatterDelay = null;
+
+  function stopChatter(){
+    if (chatterT){ clearInterval(chatterT); chatterT = null; }
+    if (chatterDelay){ clearTimeout(chatterDelay); chatterDelay = null; }
+  }
+
+  function startMeetingChatter(){
+    stopChatter();
+    var i = 0;
+    function next(){
+      var line = MEET_LINES[i % MEET_LINES.length];
+      if (ACT[line.who]) bubble(ACT[line.who], line.say, 4100);
+      i++;
+    }
+    chatterDelay = setTimeout(function(){
+      next();
+      chatterT = setInterval(next, 4400);
+    }, 3600);
+  }
+
+  function autoThink(a, now){
+    if (!state.auto) return;
+    if (state.mode === 'meeting') return;
+    if (a.path.length) return;
+    if (now < a.idleAt) return;
+    if (state.mode !== 'auto'){
+      state.mode = 'auto';
+      setModeBtn('');
+      updateBadge();
+    }
+
+    var pool = ROUTINE[a.id];
+    var opts = pool.filter(function(o){ return o.spot + o.say !== a.last; });
+    if (!opts.length) opts = pool;
+    var choice = opts[Math.floor(Math.random() * opts.length)];
+    a.last = choice.spot + choice.say;
+    a.idleAt = now + 26000;   // in case arrival never fires
+    goTo(a, choice.spot, { say: choice.say });
+  }
+
+  /* ============================================================
+     5. modes
+     ============================================================ */
+  function setModeBtn(mode){
+    $$('.mode').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
+  }
+
+  function updateBadge(){
+    var badge = $('#modeBadge');
+    var map = {
+      meeting: ['회의 중', 'warm'],
+      work: ['업무 모드', 'busy'],
+      cafe: ['티타임', 'warm'],
+      rest: ['휴식 시간', 'warm'],
+      auto: ['자동 일과', '']
+    };
+    var m = map[state.mode] || map.auto;
+    badge.textContent = m[0];
+    badge.className = 'badge ' + m[1];
+  }
+
+  function setMode(mode, silent){
+    state.mode = mode;
+    stopChatter();
+    setModeBtn(mode);
+    updateBadge();
+    var a, i;
+
+    if (mode === 'meeting'){
+      for (i = 0; i < actorList.length; i++){
+        a = actorList[i];
+        a.idleAt = Date.now() + 600000;
+        hideBubble(a);
+        goTo(a, MEET_SPOTS[i % MEET_SPOTS.length], { });
+      }
+      startMeetingChatter();
+      if (!silent) addSys('📢 회의 소집 — 세 비서가 다용도 회의실로 모였어요.');
+      toast('회의실로 모였습니다 📢');
+      return;
+    }
+
+    if (mode === 'work'){
+      setModeBtn('work');
+      updateBadge();
+      actorList.forEach(function(x){
+        x.idleAt = Date.now() + 16000;
+        goTo(x, x.home, { say: '업무 복귀!' });
+      });
+      if (!silent) addSys('💼 업무 복귀 — 각자 책상으로 돌아갔어요.');
+      toast('각자 책상으로 복귀 💼');
+      return;
+    }
+
+    if (mode === 'cafe'){
+      setModeBtn('cafe');
+      updateBadge();
+      var cafeSpots = { pickle:'cafe-1', moa:'cafe-2', alrim:'cafe-3' };
+      var cafeSay  = { pickle:'커피 한 잔 하죠 ☕', moa:'카페라테 충전!', alrim:'아메리카노 각!' };
+      actorList.forEach(function(x){
+        x.idleAt = Date.now() + 16000;
+        goTo(x, cafeSpots[x.id], { say: cafeSay[x.id] });
+      });
+      if (!silent) addSys('☕ 카페 티타임 — 셀프카페로 향했어요.');
+      toast('셀프카페로 출발 ☕');
+      return;
+    }
+
+    if (mode === 'rest'){
+      setModeBtn('rest');
+      updateBadge();
+      var restSpots = { pickle:'lounge-sofa', moa:'play-table', alrim:'play-bean' };
+      var restSay  = { pickle:'소파가 최고야', moa:'보드게임 한 판!', alrim:'잠깐만 눈 붙일게요' };
+      actorList.forEach(function(x){
+        x.idleAt = Date.now() + 16000;
+        goTo(x, restSpots[x.id], { say: restSay[x.id] });
+      });
+      if (!silent) addSys('🎮 휴식 시간 — 사랑방과 놀이공간으로 흩어졌어요.');
+      toast('잠깐 쉬어갈까요 🎮');
+    }
+  }
+
+  /* ============================================================
+     6. clicking around the office
+     ============================================================ */
+  var ROOM_SAY = {
+    office: ['업무 보러 복귀!', '책상 정리 좀 할게요', '여기 앉아서 할게요'],
+    meeting: ['회의실 체크!', '자료 봐야겠어요', '발표 연습 한번!'],
+    cafe: ['커피 당길까요?', '따뜻한 거 한 잔', '여기 자리 좋네요'],
+    lounge: ['여기서 잠깐 쉴게요', '손님 오시면 안내할게요', '소파 최고!'],
+    play: ['한 판만!', '보드게임 고고', '리듬게임 도전!'],
+    hall: ['현관 확인!', '우편함 봐야지', '손님 맞을 준비']
+  };
+
+  function summonToRoom(room){
+    if (!ROOM_SAY[room]) return;
+    var spots = RULES_ROOM[room];
+    var a = actorList[state.rr % actorList.length];
+    state.rr++;
+    var spot = spots[Math.floor(Math.random() * spots.length)];
+    var say = pick(ROOM_SAY[room]);
+    a.idleAt = Date.now() + 22000;
+    goTo(a, spot, { say: say });
+    bubble(a, say);
+  }
+
+  function talkTo(a){
+    var now = Date.now();
+    if (now - a.talkAt < 1200) return;
+    a.talkAt = now;
+    var lines = {
+      pickle: ['부르셨어요, 교수님?', '오늘 세 건만 끝냅시다!', '이번 주 미팅 건 챙길게요', '커피 한 잔 하실래요?'],
+      moa: ['서류 정리 중이에요', '초안 정리됐어요', '기획안 한번 볼까요?', '필요한 자료 말씀만 하세요'],
+      alrim: ['일정 확인해 드릴게요', '이번 주 마감 두 건이에요', '메일 답장 초안 잡을까요?', '저녁 몇 시로 할까요?']
+    };
+    bubble(a, pick(lines[a.id]));
+    a.el.classList.add('talking');
+    setTimeout(function(){ a.el.classList.remove('talking'); }, 1400);
+  }
+
+  /* ============================================================
+     7. chat
+     ============================================================ */
+  function scrollChat(){
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+
+  function addMsg(kind, whoId, text){
+    var row = el('div', 'msg ' + kind);
+    if (whoId){
+      var av = el('span', 'av');
+      av.innerHTML = ART[whoId];
+      row.appendChild(av);
+    }
+    var col = el('div', 'col');
+    if (whoId) col.appendChild(el('div', 'who', NAMES[whoId]));
+    var t = el('div', 'txt');
+    t.textContent = text;
+    col.appendChild(t);
+    row.appendChild(col);
+    chatEl.appendChild(row);
+    scrollChat();
+    return row;
+  }
+
+  function addSys(text){
+    var row = el('div', 'msg sys');
+    var col = el('div', 'col');
+    col.appendChild(el('div', 'txt', text));
+    row.appendChild(col);
+    chatEl.appendChild(row);
+    scrollChat();
+    return row;
+  }
+
+  function addTyping(){
+    var row = el('div', 'msg assistant typing');
+    var av = el('span', 'av');
+    av.innerHTML = ART.pickle;
+    row.appendChild(av);
+    var col = el('div', 'col');
+    col.appendChild(el('div', 'who', '비서실'));
+    var t = el('div', 'txt');
+    t.innerHTML = '<i></i><i></i><i></i>';
+    col.appendChild(t);
+    row.appendChild(col);
+    chatEl.appendChild(row);
+    scrollChat();
+    return row;
+  }
+
+  /* ---------- reply rules ---------- */
+  var RULES = [
+    { re: /(회의|소집|모여|모입)/, run: function(){
+        return { who:'pickle', mode:'meeting', say:'회의 시작!', chat:'네, 세 비서 모두 회의실로 모았어요. 안건부터 말씀해 주세요. 오늘은 보고서 검토와 저녁 약속 두 건만 정리하면 됩니다.' };
+      } },
+    { re: /(저녁\s*식사|식당|예약|회식|자리\s*잡)/, run: function(){
+        return { who:'alrim', spot:'desk-alrim', say:'저녁 자리 확인 중',
+          chat:'이번 주 저녁 4인 자리죠? 근처 한식당 두 곳을 후보로 잡아뒀어요. 18:30 · 19:00 중 어느 쪽이 좋으실까요? 시간만 정해주시면 예약 통화 준비까지 마칠게요.',
+          task:{ title:'주간 미팅 식당 예약', due:'이번 주' } };
+      } },
+    { re: /(원고|심사\s*서류|교양|3과목|피드백)/, run: function(){
+        return { who:'moa', spot:'desk-moa', say:'원고 검토 정리 중',
+          chat:'맡은 원고 검토 건이죠. 검토 항목 5종 체크리스트를 정리해 책꽂이에 꽂아둘게요 — 개요 · 참고문헌 · 표와 그림 · 분량 · 제출 양식 순서입니다.',
+          task:{ title:'원고 검토 및 피드백 정리', due:'이번 주' } };
+      } },
+    { re: /(심사의견|보고서|분기)/, run: function(){
+        return { who:'moa', spot:'desk-moa', say:'분기 보고서 초안 점검 중',
+          chat:'분기 보고서 초안 점검 건이에요. 검토 의견 등록과 회신 두 가지가 남아 있어요. 의견 초안부터 잡아둘게요.',
+          task:{ title:'분기 보고서 초안 점검', due:'긴급' } };
+      } },
+    { re: /(기획안|계획서|역량|평가도구|프로젝트)/, run: function(){
+        return { who:'moa', spot:'desk-moa', say:'새 프로젝트 기획안 검토 중',
+          chat:'새 프로젝트 기획안이에요. 배경 · 목표 · 추진 일정까지 큰 틀은 잡혔고, 세부 실행 항목을 다듬는 중이에요. 오늘은 1장 개요부터 마무리할게요.',
+          task:{ title:'새 프로젝트 기획안 작성', due:'이번 달' } };
+      } },
+    { re: /(경비|정산|청구|영수증|마감)/, run: function(){
+        return { who:'alrim', spot:'desk-alrim', say:'영수증 정산 확인!',
+          chat:'이번 주 마감 두 건이에요 — 이번 달 경비 정산서 제출과 영수증 원본 취합이에요. 오늘 중으로 챙겨드릴게요.',
+          task:{ title:'영수증 및 경비 정산 확인', due:'이번 주' } };
+      } },
+    { re: /(일정|캘린더|스케줄|약속|이사회|논문심사)/, run: function(){
+        return { who:'alrim', spot:'desk-alrim', say:'일정 정리 중',
+          chat:'이번 주 핵심 일정이에요.\n· 화요일 오후 — 주간 미팅\n· 수요일 — 외부 검토 마감\n· 금요일 10:00 자문 회의 → 18:00 운영위 회의\n· 다음 주 월요일 — 자료 제출\n원하시는 건 캘린더에 바로 넣어둘게요.' };
+      } },
+    { re: /(메일|답장|회신|메일함)/, run: function(){
+        return { who:'alrim', spot:'desk-alrim', say:'메일함 확인 중',
+          chat:'안 읽은 메일부터 훑어봤어요. 회신 요청 2건, 일정 조정 메일 1건, 정기 결제 알림 1건이 눈에 띄어요. 답장 초안이 필요한 건 말씀해 주세요.' };
+      } },
+    { re: /(커피|카페|쉬|휴식|피곤|힘들)/, run: function(){
+        return { who:'pickle', mode:'cafe', say:'커피 한 잔 하실까요? ☕',
+          chat:'좋아요, 셋 다 셀프카페로 갈게요. 잠깐 쉬면서 저녁 약속 시간이나 정해볼까요? ☕' };
+      } },
+    { re: /(파일|책꽂이|첨부|서류함|자료)/, run: function(){
+        return { who:'moa', shelf:true, say:'책꽂이 열어드릴게요',
+          chat:'첨부파일 책꽂이를 열었어요. 파일을 끌어다 놓거나 [파일 선택]을 누르면 바로 꽂힙니다. 이미지는 미리보기까지 저장돼요.' };
+      } },
+    { re: /(고마워|고맙|수고|잘했|최고)/, run: function(){
+        return { who:'pickle', say:'언제든 부르세요!', chat:'언제든 불러주세요, 교수님! 오늘도 비서실은 돌아가고 있습니다 ☺️' };
+      } },
+    { re: /(안녕|하이|반가|hello|hi)/i, run: function(){
+        return { who:'pickle', say:'어서 오세요!', chat:'어서 오세요, 교수님! 오늘 챙길 건 원고 검토와 경비 정산 두 건이에요. 무엇부터 할까요?' };
+      } }
+  ];
+
+  var FALLBACK_WHO = ['pickle', 'alrim', 'moa'];
+  var fbIndex = 0;
+
+  function pickReply(text){
+    for (var i = 0; i < RULES.length; i++){
+      if (RULES[i].re.test(text)) return RULES[i].run();
+    }
+    var who = FALLBACK_WHO[fbIndex % FALLBACK_WHO.length];
+    fbIndex++;
+    var short = text.length > 26 ? text.slice(0, 26) + '…' : text;
+    return {
+      who: who,
+      say: '접수! 바로 정리할게요',
+      chat: '접수했어요, 교수님. \'' + short + '\' 건은 제가 초안부터 정리해서 책꽂이에 올려둘게요. 마감일만 알려주시면 우선순위에 넣어두겠습니다.',
+      task: { title: short, due: '오늘' }
+    };
+  }
+
+  function sendMessage(raw){
+    var text = (raw || '').trim();
+    if (!text) return;
+    addMsg('me', null, text);
+    inputEl.value = '';
+
+    var typing = addTyping();
+    var reply = pickReply(text);
+
+    setTimeout(function(){
+      typing.remove();
+      addMsg('assistant', reply.who, reply.chat);
+
+      var a = ACT[reply.who] || ACT.pickle;
+      if (reply.mode){
+        setMode(reply.mode);
+      } else if (reply.spot){
+        a.idleAt = Date.now() + 24000;
+        goTo(a, reply.spot, { say: reply.say });
+        bubble(a, reply.say, 5000);
+      } else {
+        bubble(a, reply.say, 5000);
+      }
+      if (reply.shelf) openShelf();
+      if (reply.task) addTask(reply.task.title, reply.who, reply.task.due);
+    }, 560 + rand(420));
+  }
+
+  /* ============================================================
+     8. tasks
+     ============================================================ */
+  var tasks = [
+    { id:'t1', title:'주간 미팅 식당 예약', who:'alrim', status:'진행 중', due:'이번 주', progress:64 },
+    { id:'t2', title:'원고 검토 및 피드백 정리', who:'moa', status:'진행 중', due:'이번 주', progress:42 },
+    { id:'t3', title:'분기 보고서 초안 점검', who:'moa', status:'대기', due:'긴급', progress:18 },
+    { id:'t4', title:'새 프로젝트 기획안 작성', who:'moa', status:'진행 중', due:'이번 달', progress:78 },
+    { id:'t5', title:'영수증 및 경비 정산 확인', who:'alrim', status:'대기', due:'이번 주', progress:8 }
+  ];
+  var taskNodes = {};
+  var taskSeq = 100;
+
+  function renderTasks(){
+    var box = $('#tasks');
+    box.innerHTML = '';
+    taskNodes = {};
+    tasks.forEach(function(t){
+      var row = el('div', 'task who-' + t.who + (t.done ? ' done' : ''));
+      row.setAttribute('data-id', t.id);
+
+      var tick = el('div', 'tick', '✓');
+      row.appendChild(tick);
+
+      var main = el('div', 'tmain');
+      main.appendChild(el('div', 'ttl', t.title));
+
+      var meta = el('div', 'tmeta');
+      var chip = el('span', 'who-chip ' + t.who, NAMES[t.who]);
+      meta.appendChild(chip);
+      meta.appendChild(el('span', '', t.done ? '완료' : t.status));
+      if (t.due) meta.appendChild(el('span', '', '· ' + t.due));
+      main.appendChild(meta);
+
+      var bar = el('div', 'tbar');
+      var fill = el('i');
+      fill.style.width = t.progress + '%';
+      bar.appendChild(fill);
+      main.appendChild(bar);
+
+      row.appendChild(main);
+      row.addEventListener('click', function(){ toggleTask(t.id); });
+      box.appendChild(row);
+      taskNodes[t.id] = fill;
+    });
+
+    var open = tasks.filter(function(t){ return !t.done; }).length;
+    $('#taskBadge').textContent = open + '건';
+  }
+
+  function addTask(title, who, due){
+    var exists = tasks.some(function(t){ return t.title === title; });
+    if (!exists){
+      tasks.unshift({ id:'t' + (++taskSeq), title:title, who:who, status:'대기', due:due || '오늘', progress:3 });
+      renderTasks();
+    }
+    var a = ACT[who];
+    if (a) bubble(a, '지시 접수! 바로 착수할게요', 4200);
+  }
+
+  function toggleTask(id){
+    var t = null;
+    tasks.forEach(function(x){ if (x.id === id) t = x; });
+    if (!t) return;
+    t.done = !t.done;
+    t.progress = t.done ? 100 : Math.min(t.progress, 88);
+    t.status = t.done ? '완료' : '진행 중';
+    renderTasks();
+    if (t.done){
+      addSys('✅ 완료 — ' + t.title);
+      var a = ACT[t.who];
+      if (a) bubble(a, '완료했어요, 교수님! ✅', 4600);
+      toast('업무 하나를 끝냈어요 ✅');
+    }
+  }
+
+  function tickTasks(){
+    tasks.forEach(function(t){
+      if (t.done) return;
+      if (t.progress >= 92) return;
+      t.progress = Math.min(92, t.progress + 1 + rand(2));
+      var fill = taskNodes[t.id];
+      if (fill) fill.style.width = t.progress.toFixed(0) + '%';
+    });
+  }
+
+  /* ============================================================
+     9. attachment shelf (localStorage)
+     ============================================================ */
+  var SHELF_KEY = 'secretary-office.shelf.v1';
+  var files = [];
+
+  function loadFiles(){
+    try{
+      var raw = localStorage.getItem(SHELF_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (Object.prototype.toString.call(arr) !== '[object Array]') arr = [];
+      files = arr.filter(function(f){ return f && f.name; });
+    }catch(e){ files = []; }
+  }
+
+  function saveFiles(){
+    for (var attempt = 0; attempt < 5; attempt++){
+      try{
+        localStorage.setItem(SHELF_KEY, JSON.stringify(files));
+        return true;
+      }catch(err){}
+      var victim = null;
+      for (var i = files.length - 1; i >= 0; i--){
+        if (files[i].data){ victim = files[i]; break; }
+      }
+      if (!victim) break;
+      victim.data = '';
+      victim.note = '용량이 커서 미리보기는 저장하지 못했어요';
+    }
+    try{ localStorage.setItem(SHELF_KEY, JSON.stringify(files)); return true; }catch(e){ return false; }
+  }
+
+  function fmtSize(n){
+    if (!n && n !== 0) return '';
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + 'KB';
+    return (n / 1024 / 1024).toFixed(1) + 'MB';
+  }
+
+  function fileIcon(f){
+    if (f.kind === 'image') return '🖼️';
+    if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) return '📕';
+    if (/(sheet|csv|excel)/i.test(f.type) || /\.(xlsx?|csv)$/i.test(f.name)) return '📊';
+    if (/(word|hwp|document)/i.test(f.type) || /\.(docx?|hwp|hwpx)$/i.test(f.name)) return '📄';
+    if (/^text\//.test(f.type) || /\.(txt|md)$/i.test(f.name)) return '📝';
+    if (/(zip|compressed)/i.test(f.type)) return '🗂️';
+    if (/(video)/i.test(f.type)) return '🎬';
+    return '📎';
+  }
+
+  function renderFiles(){
+    var box = $('#filelist');
+    box.innerHTML = '';
+    if (!files.length){
+      box.appendChild(el('div', 'empty', '아직 꽂힌 파일이 없어요.\n심사 서류나 계획서를 끌어다 놓아 보세요.'));
+    }
+    files.forEach(function(f){
+      var row = el('div', 'file');
+      row.appendChild(el('span', 'ficon', fileIcon(f)));
+      var main = el('div', 'fmain');
+      main.appendChild(el('div', 'fname', f.name));
+      var d = new Date(f.added || Date.now());
+      main.appendChild(el('div', 'fmeta', fmtSize(f.size) + ' · ' + (d.getMonth() + 1) + '/' + d.getDate()));
+      row.appendChild(main);
+
+      var del = el('button', 'fdel', '✕');
+      del.type = 'button';
+      del.title = '책꽂이에서 빼기';
+      del.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        if (del.getAttribute('data-armed') === '1'){
+          removeFile(f.id);
+        } else {
+          del.setAttribute('data-armed', '1');
+          del.textContent = '정말?';
+          del.style.fontSize = '9px';
+          del.style.color = '#C4714F';
+          setTimeout(function(){
+            if (del.getAttribute('data-armed') === '1'){
+              del.removeAttribute('data-armed');
+              del.textContent = '✕';
+              del.style.fontSize = '';
+              del.style.color = '';
+            }
+          }, 2600);
+        }
+      });
+      row.appendChild(del);
+
+      row.addEventListener('click', function(){ openFile(f); });
+      box.appendChild(row);
+    });
+    $('#shelfBadge').textContent = files.length + '권';
+  }
+
+  function removeFile(id){
+    files = files.filter(function(f){ return f.id !== id; });
+    saveFiles();
+    renderFiles();
+    toast('책꽂이에서 뺐어요');
+  }
+
+  function pushFile(item){
+    files.unshift(item);
+    if (files.length > 24) files = files.slice(0, 24);
+    var ok = saveFiles();
+    renderFiles();
+    toast(ok ? '책꽂이에 꽂았어요 📚' : '저장 공간이 부족해 정보만 남겼어요');
+  }
+
+  function handleFiles(list){
+    var arr = Array.prototype.slice.call(list || []);
+    if (!arr.length) return;
+    arr.slice(0, 12).forEach(function(f){
+      var item = {
+        id: 'f' + Date.now() + Math.random().toString(36).slice(2, 6),
+        name: f.name,
+        size: f.size,
+        type: f.type || '',
+        added: Date.now(),
+        kind: 'file',
+        data: ''
+      };
+      if (/^image\//.test(f.type) && f.size < 950 * 1024){
+        var r = new FileReader();
+        r.onload = function(){ item.kind = 'image'; item.data = String(r.result); pushFile(item); };
+        r.readAsDataURL(f);
+      } else if (/^text\//.test(f.type) || /\.(txt|md|csv|json|html?|js|css)$/i.test(f.name)){
+        var rt = new FileReader();
+        rt.onload = function(){ item.kind = 'text'; item.data = String(rt.result).slice(0, 4000); pushFile(item); };
+        rt.readAsText(f);
+      } else {
+        pushFile(item);
+      }
+    });
+    addSys('📚 첨부파일 책꽂이에 ' + Math.min(arr.length, 12) + '건을 꽂았어요.');
+  }
+
+  function openFile(f){
+    modalTitle.textContent = f.name;
+    modalBody.innerHTML = '';
+    if (f.kind === 'image' && f.data){
+      var img = document.createElement('img');
+      img.src = f.data;
+      img.alt = f.name;
+      modalBody.appendChild(img);
+    } else if (f.kind === 'text' && f.data){
+      var pre = document.createElement('pre');
+      pre.textContent = f.data;
+      modalBody.appendChild(pre);
+    } else {
+      var p = el('p', '', (f.note || '미리보기를 저장하지 못했어요.') + '\n파일 이름: ' + f.name + '\n크기: ' + fmtSize(f.size));
+      p.style.whiteSpace = 'pre-wrap';
+      modalBody.appendChild(p);
+    }
+    modal.hidden = false;
+  }
+
+  function closeModal(){ modal.hidden = true; modalBody.innerHTML = ''; }
+
+  function openShelf(){
+    var panel = $('#shelfPanel');
+    panel.classList.remove('pulse');
+    void panel.offsetWidth;
+    panel.classList.add('pulse');
+    panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    $('#drop').classList.add('over');
+    setTimeout(function(){ $('#drop').classList.remove('over'); }, 900);
+  }
+
+  var toastT = 0;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove('show'); }, 2100);
+  }
+
+  /* ============================================================
+     10. clock, fit, day/night
+     ============================================================ */
+  var hands = null;
+
+  function updateClock(){
+    var d = new Date();
+    var s = d.getSeconds();
+    var m = d.getMinutes() + s / 60;
+    var h = (d.getHours() % 12) + m / 60;
+    if (hands){
+      hands.h.style.transform = 'rotate(' + (h * 30) + 'deg)';
+      hands.m.style.transform = 'rotate(' + (m * 6) + 'deg)';
+      hands.s.style.transform = 'rotate(' + (s * 6) + 'deg)';
+    }
+    var days = ['일','월','화','수','목','금','토'];
+    var hh = d.getHours();
+    var ap = hh < 12 ? '오전' : '오후';
+    var h12 = hh % 12; if (h12 === 0) h12 = 12;
+    var txt = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + days[d.getDay()] + ') ' + ap + ' ' + h12 + ':' + pad2(d.getMinutes());
+    var live = $('#liveText');
+    if (live) live.textContent = txt + ' · 비서실 운영 중';
+
+    var night = hh >= 18 || hh < 6;
+    plan.classList.toggle('night', night);
+  }
+
+  function fit(){
+    var col = planFrame.parentNode;
+    if (!col) return;
+    var availW = col.clientWidth - 24;
+    if (availW < 120) return;
+    var s = availW / 1000;
+    if (window.innerWidth > 900){
+      var availH = col.clientHeight - 48;
+      if (availH < 90) return;
+      s = Math.min(s, availH / 640);
+    }
+    plan.style.transform = 'scale(' + s + ')';
+    planFrame.style.height = Math.round(640 * s + 22) + 'px';
+    plan.classList.toggle('compact', s < 0.62);
+  }
+
+  var fitT = 0;
+  function fitSoon(){
+    fit();
+    clearTimeout(fitT);
+    fitT = setTimeout(fit, 260);
+  }
+
+  /* ============================================================
+     11. wire everything up
+     ============================================================ */
+  function boot(){
+    hands = {
+      h: $('.clock b.h'),
+      m: $('.clock b.m'),
+      s: $('.clock b.s')
+    };
+
+    makeActor('pickle', 'desk-pickle');
+    makeActor('moa', 'desk-moa');
+    makeActor('alrim', 'desk-alrim');
+
+    fit();
+    window.addEventListener('resize', fitSoon);
+    if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(planFrame);
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // mode buttons
+    $$('.mode').forEach(function(btn){
+      btn.addEventListener('click', function(){ setMode(btn.getAttribute('data-mode')); });
+    });
+
+    // auto toggle
+    $('#autoToggle').addEventListener('change', function(e){
+      state.auto = e.target.checked;
+      if (state.auto){
+        state.mode = 'auto';
+        setModeBtn('');
+        updateBadge();
+        actorList.forEach(function(a){ a.idleAt = Date.now() + 1500; });
+        toast('자동 일과를 켰어요');
+      } else {
+        toast('자동 일과를 잠시 멈췄어요');
+      }
+    });
+
+    // chat
+    $('#composer').addEventListener('submit', function(e){
+      e.preventDefault();
+      sendMessage(inputEl.value);
+    });
+    $$('#chips .chip').forEach(function(c){
+      c.addEventListener('click', function(){
+        sendMessage(c.textContent);
+      });
+    });
+
+    // rooms
+    $$('.room').forEach(function(room){
+      room.addEventListener('click', function(){ summonToRoom(room.getAttribute('data-room')); });
+    });
+
+    // bookshelf opens the shelf panel
+    $$('.shelf[data-action="shelf"]').forEach(function(s){
+      s.addEventListener('click', function(ev){ ev.stopPropagation(); openShelf(); });
+    });
+
+    // file input + drag & drop
+    var fileInput = $('#fileInput');
+    $('#pickBtn').addEventListener('click', function(ev){ ev.stopPropagation(); fileInput.click(); });
+    fileInput.addEventListener('change', function(){
+      handleFiles(fileInput.files);
+      fileInput.value = '';
+    });
+
+    var drop = $('#drop');
+    drop.addEventListener('click', function(ev){ ev.stopPropagation(); });
+    ['dragenter','dragover'].forEach(function(t){
+      drop.addEventListener(t, function(e){ e.preventDefault(); drop.classList.add('over'); });
+    });
+    ['dragleave','dragend'].forEach(function(t){
+      drop.addEventListener(t, function(){ drop.classList.remove('over'); });
+    });
+    drop.addEventListener('drop', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove('over');
+      if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+    });
+
+    // drop anywhere on the plan
+    plan.addEventListener('dragover', function(e){ e.preventDefault(); });
+    plan.addEventListener('drop', function(e){
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
+        handleFiles(e.dataTransfer.files);
+        openShelf();
+      }
+    });
+
+    // modal
+    $('#modalClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+
+    // guide
+    $('#guideBtn').addEventListener('click', function(){
+      modalTitle.textContent = '비서실 사용법';
+      modalBody.innerHTML =
+        '<p style="margin:0 0 8px"><b>🏢 다섯 개의 공간</b><br>' +
+        '오픈형 사무실 · 다용도 회의실 · 셀프카페 · 사랑방 · 놀이공간. 방을 클릭하면 비서 한 명이 달려갑니다.</p>' +
+        '<p style="margin:0 0 8px"><b>🐣 세 명의 비서</b><br>' +
+        '피클(ㅍ)은 총괄, 모아(ㅁ)는 문서·연구, 알림(ㅇ)은 일정·메일을 맡았어요. 이름표를 누르면 말을 걸어요.</p>' +
+        '<p style="margin:0 0 8px"><b>🎛️ 소집 버튼</b><br>' +
+        '회의 소집 · 업무 복귀 · 카페 티타임 · 휴식 시간. 자동 일과를 끄면 각자 하던 일에 집중합니다.</p>' +
+        '<p style="margin:0 0 8px"><b>💬 채팅</b><br>' +
+        '하고 싶은 일을 던져보세요. 담당 비서가 답하고, 진행 중 업무에 자동으로 올라갑니다.</p>' +
+        '<p style="margin:0"><b>📚 책꽂이</b><br>' +
+        '파일을 끌어다 놓으면 이 브라우저에만 저장됩니다(서버 전송 없음). 사무실 왼쪽 아래 책장을 눌러도 열려요.</p>';
+      modal.hidden = false;
+    });
+
+    // shelf
+    loadFiles();
+    renderFiles();
+    renderTasks();
+
+    // first greetings
+    setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.pickle, '어서 오세요, 교수님!', 4200); }, 900);
+    setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.moa, '원고 정리하는 중', 3600); }, 6200);
+    setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.alrim, '이번 주 마감 두 건이에요', 3600); }, 11000);
+
+    addSys('2026년 11월 29일 (일) · 비서실 오픈');
+    addMsg('assistant', 'pickle', '어서 오세요, 교수님! 저는 총괄 피클이에요. 모아(ㅁ)는 문서·연구, 알림(ㅇ)이는 일정·메일을 맡았습니다.\n방을 눌러 부르시거나, 하고 싶은 일을 아래에 던져주세요.');
+    addSys('💡 미팅 예약, 원고 검토, 경비 정산 — 오늘 챙길 세 가지를 올려뒀어요.');
+
+    // loops
+    var last = performance.now();
+    function frame(now){
+      var dt = Math.min(0.06, (now - last) / 1000);
+      last = now;
+      for (var i = 0; i < actorList.length; i++){
+        var a = actorList[i];
+        step(a, dt);
+        autoThink(a, Date.now());
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    setInterval(tickTasks, 4200);
+  }
+
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
