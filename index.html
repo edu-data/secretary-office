@@ -247,7 +247,7 @@ button{font-family:inherit;color:inherit}
 .actor.walking .body{animation:bob .32s infinite alternate ease-in-out}
 .actor:not(.walking) .body{animation:breathe 3.4s ease-in-out infinite}
 .actor .plate{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;background:rgba(255,253,248,.94);border:1px solid #EADCC6;color:#75634D;font-size:9px;font-weight:600;padding:1px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(90,65,35,.14);z-index:3}
-.actor .bubble{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%;opacity:0;background:#FFFDF8;border:1.5px solid #E8D8BE;border-radius:11px;padding:3px 7px;font-size:10px;line-height:1.3;color:#584938;white-space:normal;width:max-content;max-width:190px;text-align:center;box-shadow:0 5px 12px -6px rgba(90,65,35,.55);pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.2,1.5,.4,1);z-index:4}
+.actor .bubble{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%;opacity:0;background:#FFFDF8;border:1.5px solid #E8D8BE;border-radius:11px;padding:3px 7px;font-size:10px;line-height:1.3;color:#584938;white-space:normal;width:max-content;max-width:175px;text-align:center;box-shadow:0 5px 12px -6px rgba(90,65,35,.55);pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.2,1.5,.4,1);z-index:4}
 .actor .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .actor .bubble:after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#FFFDF8}
 .actor .bubble:before{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#E8D8BE}
@@ -959,7 +959,7 @@ button{font-family:inherit;color:inherit}
     a.onArrive = function(){
       a.room = s.room;
       a.el.classList.remove('walking');
-      if (opts.say) bubble(a, opts.say, opts.hold ? 900000 : 4600);
+      if (opts.say) bubble(a, opts.say, opts.hold ? 9000 : 4600);
       a.idleAt = Date.now() + (opts.quick ? 1800 : 7000) + rand(5000);
       if (opts.done) opts.done();
     };
@@ -971,7 +971,7 @@ button{font-family:inherit;color:inherit}
       a.path = [];
       a.el.classList.remove('walking');
       a.room = s.room;
-      if (opts.say) bubble(a, opts.say, opts.hold ? 900000 : 4600);
+      if (opts.say) bubble(a, opts.say, opts.hold ? 9000 : 4600);
       a.idleAt = Date.now() + 7000 + rand(5000);
       if (opts.done) opts.done();
       return;
