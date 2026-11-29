@@ -959,7 +959,7 @@ button{font-family:inherit;color:inherit}
     a.onArrive = function(){
       a.room = s.room;
       a.el.classList.remove('walking');
-      if (opts.say) bubble(a, opts.say, opts.hold ? 9000 : 4600);
+      if (opts.say) bubble(a, opts.say, opts.hold ? 7000 : 4600);
       a.idleAt = Date.now() + (opts.quick ? 1800 : 7000) + rand(5000);
       if (opts.done) opts.done();
     };
@@ -971,7 +971,7 @@ button{font-family:inherit;color:inherit}
       a.path = [];
       a.el.classList.remove('walking');
       a.room = s.room;
-      if (opts.say) bubble(a, opts.say, opts.hold ? 9000 : 4600);
+      if (opts.say) bubble(a, opts.say, opts.hold ? 7000 : 4600);
       a.idleAt = Date.now() + 7000 + rand(5000);
       if (opts.done) opts.done();
       return;
@@ -1092,9 +1092,8 @@ button{font-family:inherit;color:inherit}
       var tail = ['', ' 마무리 중', ' 계속', ' 정리 중'][(i + a.index) % 4];
       return workTag(t) + ' ' + shortTitle(t.title) + tail;
     }
-    for (var i = 0; i < 4; i++) pool.push({ spot: desk, say: line(i), hold: true });
+    for (var i = 0; i < 5; i++) pool.push({ spot: desk, say: line(i), hold: true });
     pool.push({ spot: meet, say: line(1), hold: true });
-    pool.push({ spot: 'meet-' + (4 + (a.index % 3)), say: line(2), hold: true });
     pool.push({ spot: 'hall-window', say: line(0), hold: true });
     pool.push({ spot: CAFE_SPOT[a.id], say: '잠깐 커피 한 잔! 곧 복귀' });
     return pool;
@@ -1168,7 +1167,7 @@ button{font-family:inherit;color:inherit}
     actorList.forEach(function(a){
       a.last = '';
       if (state.auto && state.mode === 'auto' && !a.path.length){
-        a.idleAt = Date.now() + 2500 + a.index * 1200;
+        a.idleAt = Date.now() + 2500 + a.index * 2500;
       } else {
         a.idleAt = Math.max(a.idleAt, Date.now() + 5000);
       }
