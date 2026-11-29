@@ -247,7 +247,7 @@ button{font-family:inherit;color:inherit}
 .actor.walking .body{animation:bob .32s infinite alternate ease-in-out}
 .actor:not(.walking) .body{animation:breathe 3.4s ease-in-out infinite}
 .actor .plate{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;background:rgba(255,253,248,.94);border:1px solid #EADCC6;color:#75634D;font-size:9px;font-weight:600;padding:1px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(90,65,35,.14);z-index:3}
-.actor .bubble{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%;opacity:0;background:#FFFDF8;border:1.5px solid #E8D8BE;border-radius:11px;padding:3px 7px;font-size:10px;line-height:1.3;color:#584938;white-space:normal;max-width:190px;text-align:center;box-shadow:0 5px 12px -6px rgba(90,65,35,.55);pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.2,1.5,.4,1);z-index:4}
+.actor .bubble{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%;opacity:0;background:#FFFDF8;border:1.5px solid #E8D8BE;border-radius:11px;padding:3px 7px;font-size:10px;line-height:1.3;color:#584938;white-space:normal;width:max-content;max-width:190px;text-align:center;box-shadow:0 5px 12px -6px rgba(90,65,35,.55);pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.2,1.5,.4,1);z-index:4}
 .actor .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .actor .bubble:after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#FFFDF8}
 .actor .bubble:before{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#E8D8BE}
@@ -1183,11 +1183,11 @@ button{font-family:inherit;color:inherit}
       var t = w.active[0];
       lines.push('지금 진행 중 ' + w.active.length + '건 — ' + workTag(t) + ' ' + shortTitle(t.title));
       lines.push(workTag(t) + ' ' + shortTitle(t.title) + ' 붙잡고 있어요');
-      if (w.waiting.length) lines.push('진행 ' + w.active.length + '건 · 대기 ' + w.waiting.length + '건 맡았어요');
+      lines.push('진행 ' + w.active.length + '건 · 대기 ' + w.waiting.length + '건 — 대표로 ' + workTag(t) + ' ' + shortTitle(t.title));
       if (w.done.length) lines.push('오늘 ' + w.done.length + '건은 끝냈어요 ✅');
     } else if (w.waiting.length){
       lines.push('대기 중 ' + w.waiting.length + '건 — ' + shortTitle(w.waiting[0].title));
-      lines.push('지금은 확인만 기다리는 중이에요 (대기 ' + w.waiting.length + '건)');
+      lines.push('[대기] ' + shortTitle(w.waiting[0].title) + ' 확인만 기다리는 중이에요 (대기 ' + w.waiting.length + '건)');
       lines.push('대기 ' + w.waiting.length + '건 — 대표로 ' + shortTitle(w.waiting[0].title) + ' 확인 중');
     } else {
       lines.push('맡은 일 다 끝냈어요!' + (w.done.length ? ' (' + w.done.length + '건 완료 ✅)' : ' 오늘은 여유로워요'));
@@ -1646,7 +1646,7 @@ button{font-family:inherit;color:inherit}
     }).join('|');
   }
 
-  function applySnapshot(data){
+  function applySnapshot(data, force){
     if (!data || Object.prototype.toString.call(data.tasks) !== '[object Array]') return false;
     var wasLive = liveTasks;
     var before = wasLive ? taskSignature() : '';
@@ -1660,8 +1660,8 @@ button{font-family:inherit;color:inherit}
     syncMeta.updatedAt = data.updatedAt ? String(data.updatedAt) : '';
     syncMeta.fetchedAt = new Date();
     renderTasks();
-    // 업무 내용이 실제로 바뀌었을 때만 캐릭터의 위치·말풍선 목표를 다시 잡는다
-    if (!wasLive || before !== taskSignature()) refreshRoutines();
+    // 업무 내용이 바뀌었거거나 사용자가 직접 새로고침했을 때 캐릭터의 목표를 다시 잡는다
+    if (force || !wasLive || before !== taskSignature()) refreshRoutines();
     return true;
   }
 
@@ -1682,7 +1682,7 @@ button{font-family:inherit;color:inherit}
       clearTimeout(timer);
       if (btn && !silent){ btn.disabled = false; btn.classList.remove('doing'); }
 
-      if (ok && applySnapshot(data)){
+      if (ok && applySnapshot(data, !!userAsked)){
         var stamp = stampLabel(syncMeta.updatedAt) || stampOf(syncMeta.fetchedAt);
         var info = '업무 현황 ' + tasks.length + '건';
         if (syncMeta.updatedAt) info += ' · 파일 갱신 ' + syncMeta.updatedAt;
