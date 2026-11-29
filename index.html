@@ -54,6 +54,16 @@ button{font-family:inherit;color:inherit}
 .dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(126,196,127,.75);animation:pulse 2.6s infinite}
 .ghost-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #EBDCC4;background:rgba(255,253,248,.78);border-radius:999px;padding:5px 11px;font-size:11.5px;color:#7A6853;cursor:pointer;transition:.16s}
 .ghost-btn:hover{background:#fff;box-shadow:0 3px 10px -6px rgba(96,68,36,.6)}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:#7A6853;background:rgba(255,253,248,.78);border:1px solid #EBDCC4;border-radius:999px;padding:5px 11px;white-space:nowrap;box-shadow:0 1px 0 #fff inset}
+.sync .sdot{width:7px;height:7px;border-radius:50%;background:var(--green);flex:0 0 auto}
+.sync.pending .sdot{background:#DCB86E;animation:pulse 1.6s infinite}
+.sync.off .sdot{background:#C79B52}
+.sync.bad{color:#A0552F;border-color:#EBCBB4;background:#FFF4EA}
+.sync.bad .sdot{background:#C4552B}
+#syncBtn[disabled]{opacity:.6;cursor:progress}
+#syncBtn .spin{display:inline-block}
+#syncBtn.doing .spin{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 .stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:14px}
 .leftcol{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;justify-content:center}
@@ -310,7 +320,14 @@ button{font-family:inherit;color:inherit}
 .task.done .ttl{text-decoration:line-through;color:#AC9C86}
 .tmain{min-width:0;flex:1}
 .ttl{font-size:11px;line-height:1.35;color:#54452F;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tmeta{display:flex;align-items:center;gap:5px;margin:3px 0 4px;font-size:9.5px;color:#A08C74}
+.tmeta{display:flex;align-items:center;flex-wrap:wrap;row-gap:2px;gap:5px;margin:3px 0 4px;font-size:9.5px;color:#A08C74}
+.tcat{font-size:8.5px;color:#8E7A60;background:#F7EFE0;border:1px solid #EFE2CB;border-radius:999px;padding:0 5px;line-height:1.5}
+.task.ro{cursor:default}
+.tfoot{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:0 13px 6px;font-size:10px;color:#9C8A72;line-height:1.3}
+.tfoot .dotm{width:5px;height:5px;border-radius:50%;background:#BCD3A6;flex:0 0 auto}
+.tfoot.pending .dotm{background:#DCB86E}
+.tfoot.off .dotm{background:#C79B52}
+.tfoot.bad .dotm{background:#C4552B}
 .who-chip{font-size:9px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid transparent}
 .who-chip.p{color:#4E7F45;background:#EAF5E2;border-color:#D6EAC8}
 .who-chip.m{color:#46709B;background:#E7F1FA;border-color:#D2E5F5}
@@ -394,6 +411,7 @@ button{font-family:inherit;color:inherit}
   .filelist{max-height:170px}
   .brand h1{font-size:15px}
   .live{display:none}
+  .appbar .sync{display:none}
 }
 </style>
 </head>
@@ -405,6 +423,10 @@ button{font-family:inherit;color:inherit}
       <span class="sub">피클 · 모아 · 알림이 함께 일하는 공간</span>
     </div>
     <div class="spacer"></div>
+    <div class="sync" id="syncBadge" title="업무 현황 파일(tasks.json)을 불러오는 중">
+      <span class="sdot"></span><span id="syncText">동기화 확인 중</span>
+    </div>
+    <button class="ghost-btn" id="syncBtn" type="button" title="tasks.json을 지금 다시 불러옵니다"><span class="spin">🔄</span> 새로고침</button>
     <button class="ghost-btn" id="guideBtn" type="button">💡 사용법</button>
     <div class="live"><span class="dot-live"></span><span id="liveText">비서실 운영 중</span></div>
   </header>
@@ -652,8 +674,9 @@ button{font-family:inherit;color:inherit}
         <div class="panel-head">
           <h2>📋 진행 중 업무</h2>
           <div class="spacer"></div>
-          <span class="badge warm" id="taskBadge">5건</span>
+          <span class="badge warm" id="taskBadge">0건</span>
         </div>
+        <div class="tfoot pending" id="taskSync"><span class="dotm"></span><span id="taskSyncText">동기화 확인 중</span></div>
         <div class="tasks" id="tasks"></div>
       </section>
 
@@ -1355,22 +1378,57 @@ button{font-family:inherit;color:inherit}
   /* ============================================================
      8. tasks
      ============================================================ */
-  var tasks = [
+  // tasks.json을 못 불러올 때(로컬 file:// 등) 쓰는 기본 샘플
+  var DEMO_TASKS = [
     { id:'t1', title:'주간 미팅 식당 예약', who:'alrim', status:'진행 중', due:'이번 주', progress:64 },
     { id:'t2', title:'원고 검토 및 피드백 정리', who:'moa', status:'진행 중', due:'이번 주', progress:42 },
     { id:'t3', title:'분기 보고서 초안 점검', who:'moa', status:'대기', due:'긴급', progress:18 },
     { id:'t4', title:'새 프로젝트 기획안 작성', who:'moa', status:'진행 중', due:'이번 달', progress:78 },
     { id:'t5', title:'영수증 및 경비 정산 확인', who:'alrim', status:'대기', due:'이번 주', progress:8 }
   ];
+  var tasks = [];
   var taskNodes = {};
   var taskSeq = 100;
+  var liveTasks = false;               // tasks.json을 실제로 받아온 상태인지
+  var syncMeta = { updatedAt:'', fetchedAt:null };
+  var syncSeq = 0;
+  var OWNER_WHO = { '피클':'pickle', '모아':'moa', '알림':'alrim' };
+  var WHO_CLASS = { pickle:'p', moa:'m', alrim:'a' };
+
+  function two(n){ return (n < 10 ? '0' : '') + n; }
+  function stampOf(d){
+    return two(d.getMonth() + 1) + '/' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+  function stampLabel(raw){
+    var m = String(raw || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    return m ? (m[2] + '/' + m[3] + ' ' + m[4] + ':' + m[5]) : '';
+  }
+
+  function setSync(kind, label, title){
+    var badge = $('#syncBadge');
+    if (badge){
+      badge.className = 'sync' + (kind ? ' ' + kind : '');
+      if (title) badge.title = title; else badge.removeAttribute('title');
+    }
+    var txt = $('#syncText');
+    if (txt) txt.textContent = label;
+    var foot = $('#taskSync');
+    if (foot) foot.className = 'tfoot' + (kind ? ' ' + kind : '');
+    var ftxt = $('#taskSyncText');
+    if (ftxt) ftxt.textContent = label;
+  }
 
   function renderTasks(){
     var box = $('#tasks');
     box.innerHTML = '';
     taskNodes = {};
+
+    if (!tasks.length){
+      box.appendChild(el('div', 'empty', liveTasks ? '지금은 진행 중인 업무가 없어요.' : '업무 현황을 불러오는 중…'));
+    }
+
     tasks.forEach(function(t){
-      var row = el('div', 'task who-' + t.who + (t.done ? ' done' : ''));
+      var row = el('div', 'task who-' + (WHO_CLASS[t.who] || 'p') + (t.done ? ' done' : '') + (liveTasks ? ' ro' : ''));
       row.setAttribute('data-id', t.id);
 
       var tick = el('div', 'tick', '✓');
@@ -1380,10 +1438,10 @@ button{font-family:inherit;color:inherit}
       main.appendChild(el('div', 'ttl', t.title));
 
       var meta = el('div', 'tmeta');
-      var chip = el('span', 'who-chip ' + t.who, NAMES[t.who]);
-      meta.appendChild(chip);
+      meta.appendChild(el('span', 'who-chip ' + (WHO_CLASS[t.who] || 'p'), NAMES[t.who]));
       meta.appendChild(el('span', '', t.done ? '완료' : t.status));
       if (t.due) meta.appendChild(el('span', '', '· ' + t.due));
+      if (t.category) meta.appendChild(el('span', 'tcat', t.category));
       main.appendChild(meta);
 
       var bar = el('div', 'tbar');
@@ -1393,7 +1451,13 @@ button{font-family:inherit;color:inherit}
       main.appendChild(bar);
 
       row.appendChild(main);
-      row.addEventListener('click', function(){ toggleTask(t.id); });
+      row.addEventListener('click', function(){
+        if (liveTasks){
+          toast('업무 현황은 피클 채팅에서 바뀝니다 — 이 화면은 읽기 전용이에요');
+          return;
+        }
+        toggleTask(t.id);
+      });
       box.appendChild(row);
       taskNodes[t.id] = fill;
     });
@@ -1402,13 +1466,102 @@ button{font-family:inherit;color:inherit}
     $('#taskBadge').textContent = open + '건';
   }
 
+  function normalizeTask(raw, i){
+    if (!raw || !raw.title) return null;
+    var status = raw.status ? String(raw.status) : '진행 중';
+    var who = OWNER_WHO[raw.owner] || OWNER_WHO[raw.who] || 'pickle';
+    var progress = Number(raw.progress);
+    if (!isFinite(progress)) progress = status === '완료' ? 100 : 0;
+    progress = Math.max(0, Math.min(100, Math.round(progress)));
+    return {
+      id: raw.id ? String(raw.id) : ('j' + (i + 1)),
+      title: String(raw.title),
+      who: who,
+      status: status,
+      due: raw.due ? String(raw.due) : '',
+      progress: progress,
+      category: raw.category ? String(raw.category) : '',
+      done: status === '완료' || raw.done === true
+    };
+  }
+
+  function applySnapshot(data){
+    if (!data || Object.prototype.toString.call(data.tasks) !== '[object Array]') return false;
+    var list = [];
+    data.tasks.forEach(function(raw, i){
+      var t = normalizeTask(raw, i);
+      if (t) list.push(t);
+    });
+    tasks = list;
+    liveTasks = true;
+    syncMeta.updatedAt = data.updatedAt ? String(data.updatedAt) : '';
+    syncMeta.fetchedAt = new Date();
+    renderTasks();
+    return true;
+  }
+
+  function loadTasks(userAsked){
+    var seq = ++syncSeq;
+    var btn = $('#syncBtn');
+    if (btn){ btn.disabled = true; btn.classList.add('doing'); }
+    setSync('pending', '동기화 중…', '업무 현황 파일(tasks.json)을 불러오고 있어요');
+
+    var ctrl = null, timer = null;
+    if (typeof AbortController === 'function'){
+      ctrl = new AbortController();
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000);
+    }
+
+    function finish(ok, data){
+      if (seq !== syncSeq) return;
+      clearTimeout(timer);
+      if (btn){ btn.disabled = false; btn.classList.remove('doing'); }
+
+      if (ok && applySnapshot(data)){
+        var stamp = stampLabel(syncMeta.updatedAt) || stampOf(syncMeta.fetchedAt);
+        var info = '업무 현황 ' + tasks.length + '건';
+        if (syncMeta.updatedAt) info += ' · 파일 갱신 ' + syncMeta.updatedAt;
+        info += ' · 불러온 시각 ' + stampOf(syncMeta.fetchedAt);
+        setSync('', '동기화: ' + stamp, info);
+        if (userAsked) toast('업무 현황 ' + tasks.length + '건을 새로 불러왔어요');
+        return;
+      }
+
+      var keptLive = liveTasks;
+      if (keptLive){
+        setSync('bad', '동기화 실패 · 이전 데이터', 'tasks.json을 불러오지 못했어요. 화면에는 마지막으로 받은 업무 현황이 남아 있습니다.');
+      } else {
+        tasks = DEMO_TASKS.slice();
+        renderTasks();
+        setSync('off', '동기화: 샘플 모드', 'tasks.json을 불러오지 못해 기본 샘플 업무를 보여줍니다. (로컬 파일로 열었거나 오프라인일 때)');
+      }
+      if (userAsked) toast(keptLive ? '불러오지 못했어요 — 이전 업무 현황을 그대로 보여드려요' : '동기화할 수 없어 샘플 업무를 보여드려요');
+    }
+
+    var opts = { cache:'no-store', credentials:'same-origin' };
+    if (ctrl) opts.signal = ctrl.signal;
+
+    fetch('./tasks.json?t=' + Date.now(), opts)
+      .then(function(res){
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(data){ finish(true, data); })
+      .catch(function(){ finish(false, null); });
+  }
+
   function addTask(title, who, due){
+    var a = ACT[who];
+    if (liveTasks){
+      if (a) bubble(a, '데모 대화예요 — 실제 업무는 피클 채팅에서!', 4400);
+      toast('데모 채팅은 업무 목록에 반영되지 않아요');
+      return;
+    }
     var exists = tasks.some(function(t){ return t.title === title; });
     if (!exists){
       tasks.unshift({ id:'t' + (++taskSeq), title:title, who:who, status:'대기', due:due || '오늘', progress:3 });
       renderTasks();
     }
-    var a = ACT[who];
     if (a) bubble(a, '지시 접수! 바로 착수할게요', 4200);
   }
 
@@ -1429,6 +1582,7 @@ button{font-family:inherit;color:inherit}
   }
 
   function tickTasks(){
+    if (liveTasks) return;   // 실제 업무 진행률을 화면에서 임의로 올리지 않는다
     tasks.forEach(function(t){
       if (t.done) return;
       if (t.progress >= 92) return;
@@ -1776,7 +1930,9 @@ button{font-family:inherit;color:inherit}
         '<p style="margin:0 0 8px"><b>🎛️ 소집 버튼</b><br>' +
         '회의 소집 · 업무 복귀 · 카페 티타임 · 휴식 시간. 자동 일과를 끄면 각자 하던 일에 집중합니다.</p>' +
         '<p style="margin:0 0 8px"><b>💬 채팅</b><br>' +
-        '하고 싶은 일을 던져보세요. 담당 비서가 답하고, 진행 중 업무에 자동으로 올라갑니다.</p>' +
+        '데모 대화예요. 담당 비서가 답하고 움직이지만, 실제 업무는 피클 채팅에서 진행됩니다.</p>' +
+        '<p style="margin:0 0 8px"><b>📋 업무 동기화</b><br>' +
+        '오른쪽 업무 목록은 <code>tasks.json</code>에서 자동으로 불러옵니다. 위 <b>🔄 새로고침</b>을 누르면 최신 현황을 다시 받아요. 공개 화면이라 개인정보는 뺀 요약 제목만 표시됩니다.</p>' +
         '<p style="margin:0"><b>📚 책꽂이</b><br>' +
         '파일을 끌어다 놓으면 이 브라우저에만 저장됩니다(서버 전송 없음). 사무실 왼쪽 아래 책장을 눌러도 열려요.</p>';
       modal.hidden = false;
@@ -1787,6 +1943,10 @@ button{font-family:inherit;color:inherit}
     renderFiles();
     renderTasks();
 
+    // 업무 현황 동기화 (tasks.json)
+    loadTasks(false);
+    $('#syncBtn').addEventListener('click', function(){ loadTasks(true); });
+
     // first greetings
     setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.pickle, '어서 오세요, 교수님!', 4200); }, 900);
     setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.moa, '원고 정리하는 중', 3600); }, 6200);
@@ -1794,7 +1954,7 @@ button{font-family:inherit;color:inherit}
 
     addSys('2026년 11월 29일 (일) · 비서실 오픈');
     addMsg('assistant', 'pickle', '어서 오세요, 교수님! 저는 총괄 피클이에요. 모아(ㅁ)는 문서·연구, 알림(ㅇ)이는 일정·메일을 맡았습니다.\n방을 눌러 부르시거나, 하고 싶은 일을 아래에 던져주세요.');
-    addSys('💡 미팅 예약, 원고 검토, 경비 정산 — 오늘 챙길 세 가지를 올려뒀어요.');
+    addSys('💡 오른쪽 업무 목록은 tasks.json에서 불러옵니다 — 🔄 새로고침으로 최신 현황을 확인하세요.');
 
     // loops
     var last = performance.now();

@@ -1,0 +1,68 @@
+{
+  "updatedAt": "2026-11-29 09:36 KST",
+  "tasks": [
+    {
+      "id": "t101",
+      "title": "주간 4인 저녁 식사 예약 (후보 선택 대기)",
+      "owner": "알림",
+      "status": "대기",
+      "due": "12/3",
+      "progress": 60,
+      "category": "일정"
+    },
+    {
+      "id": "t102",
+      "title": "학술 심사 및 평가 계획서 마감 2건",
+      "owner": "모아",
+      "status": "진행 중",
+      "due": "12/3",
+      "progress": 75,
+      "category": "연구·심사"
+    },
+    {
+      "id": "t103",
+      "title": "연말 정산·복지 포인트 청구 마감",
+      "owner": "알림",
+      "status": "대기",
+      "due": "12/4",
+      "progress": 40,
+      "category": "행정·정산"
+    },
+    {
+      "id": "t104",
+      "title": "사전 수령 및 정기 검진 일정 준비",
+      "owner": "피클",
+      "status": "진행 중",
+      "due": "12/3~7",
+      "progress": 80,
+      "category": "건강"
+    },
+    {
+      "id": "t105",
+      "title": "1월 가족 여행 숙소·일정 확정",
+      "owner": "피클",
+      "status": "대기",
+      "due": "이번 주",
+      "progress": 50,
+      "category": "여행"
+    },
+    {
+      "id": "t106",
+      "title": "클라우드 드라이브 공개 링크 보안 점검",
+      "owner": "모아",
+      "status": "대기",
+      "due": "이번 주",
+      "progress": 30,
+      "category": "보안"
+    },
+    {
+      "id": "t107",
+      "title": "비서실 웹앱 공개 배포 및 동기화 연결",
+      "owner": "피클",
+      "status": "완료",
+      "due": "11/29",
+      "progress": 100,
+      "category": "웹앱"
+    }
+  ]
+}
