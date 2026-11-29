@@ -86,7 +86,7 @@ button{font-family:inherit;color:inherit}
 .plan.compact .head .ic{font-size:22px}
 .plan.compact .actor{width:62px;height:66px}
 .plan.compact .actor .body{width:62px;height:66px}
-.plan.compact .actor .bubble{font-size:25px;padding:6px 11px;border-radius:14px;border-width:2px;bottom:calc(100% + 8px)}
+.plan.compact .actor .bubble{font-size:25px;padding:6px 11px;border-radius:14px;border-width:2px;bottom:calc(100% + 8px);max-width:420px}
 .plan.compact .actor .bubble:after{border-width:7px;margin-left:-7px}
 .plan.compact .actor .bubble:before{border-width:8px;margin-left:-8px}
 .plan.compact .actor .plate{font-size:16px;padding:2px 9px;margin-top:2px}
@@ -247,7 +247,7 @@ button{font-family:inherit;color:inherit}
 .actor.walking .body{animation:bob .32s infinite alternate ease-in-out}
 .actor:not(.walking) .body{animation:breathe 3.4s ease-in-out infinite}
 .actor .plate{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;background:rgba(255,253,248,.94);border:1px solid #EADCC6;color:#75634D;font-size:9px;font-weight:600;padding:1px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(90,65,35,.14);z-index:3}
-.actor .bubble{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%;opacity:0;background:#FFFDF8;border:1.5px solid #E8D8BE;border-radius:11px;padding:3px 7px;font-size:10px;line-height:1.3;color:#584938;white-space:nowrap;box-shadow:0 5px 12px -6px rgba(90,65,35,.55);pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.2,1.5,.4,1);z-index:4}
+.actor .bubble{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%) scale(.86);transform-origin:50% 100%;opacity:0;background:#FFFDF8;border:1.5px solid #E8D8BE;border-radius:11px;padding:3px 7px;font-size:10px;line-height:1.3;color:#584938;white-space:normal;max-width:190px;text-align:center;box-shadow:0 5px 12px -6px rgba(90,65,35,.55);pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.2,1.5,.4,1);z-index:4}
 .actor .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .actor .bubble:after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#FFFDF8}
 .actor .bubble:before{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#E8D8BE}
@@ -626,7 +626,7 @@ button{font-family:inherit;color:inherit}
       <div class="caption">
         <span><b>💡 방을 클릭</b>하면 비서가 달려갑니다</span>
         <span class="sep"></span>
-        <span><b>이름표</b>를 눌러 말을 걸어보세요</span>
+        <span><b>말풍선</b>은 지금 맡은 실제 업무예요</span>
         <span class="sep"></span>
         <span>📚 책장을 누르면 첨부파일 책꽂이가 열려요</span>
       </div>
@@ -1018,18 +1018,21 @@ button{font-family:inherit;color:inherit}
   }
 
   /* ============================================================
-     4. daily routines
+     4. daily routines — 실제 업무(tasks)를 따라 움직인다
      ============================================================ */
+  var DESK_SPOT = { pickle:'desk-pickle', moa:'desk-moa', alrim:'desk-alrim' };
+  var CAFE_SPOT = { pickle:'cafe-1', moa:'cafe-2', alrim:'cafe-3' };
+  var MEET_SPOT = { pickle:'meet-1', moa:'meet-2', alrim:'meet-3' };
+
+  // 업무 현황을 아직 한 번도 못 받아왔을 때(로딩 중)만 쓰는 예비 일과
   var ROUTINE = {
     pickle: [
-      { spot:'desk-pickle',  say:'주간 일정 점검 중' },
       { spot:'desk-pickle',  say:'오늘 할 일 정리 중' },
       { spot:'lounge-sofa',  say:'손님 맞을 준비' },
       { spot:'cafe-1',       say:'커피 한 잔 ☕' },
       { spot:'hall-window',  say:'창밖 구경 중' },
       { spot:'lounge-table', say:'미팅 예약 확인 중' },
-      { spot:'meet-1',       say:'회의 안건 정리' },
-      { spot:'desk-pickle',  say:'보고서 초안 검토 중' }
+      { spot:'meet-1',       say:'회의 안건 정리' }
     ],
     moa: [
       { spot:'desk-moa',   say:'문서 초안 정리 중' },
@@ -1037,9 +1040,7 @@ button{font-family:inherit;color:inherit}
       { spot:'meet-2',     say:'회의 자료 준비' },
       { spot:'play-table', say:'보드게임 한 판!' },
       { spot:'cafe-2',     say:'카페라테 충전' },
-      { spot:'play-arcade',say:'리듬게임 도전!' },
-      { spot:'lounge-shelf',say:'자료 찾아보는 중' },
-      { spot:'desk-moa',   say:'자료 목록 확인 중' }
+      { spot:'lounge-shelf',say:'자료 찾아보는 중' }
     ],
     alrim: [
       { spot:'desk-alrim',  say:'오늘 일정 확인 중' },
@@ -1047,11 +1048,153 @@ button{font-family:inherit;color:inherit}
       { spot:'cafe-bar',    say:'아메리카노 한 잔' },
       { spot:'hall-elev',   say:'층간 이동 중' },
       { spot:'hall-mat',    say:'손님 맞을 준비' },
-      { spot:'lounge-chair',say:'저녁 약속 몇 시로 할까요?' },
-      { spot:'desk-alrim',  say:'이번 주 마감 두 건!' },
-      { spot:'play-bean',   say:'잠깐 눈 붙이는 중' }
+      { spot:'lounge-chair',say:'저녁 약속 몇 시로 할까요?' }
     ]
   };
+
+  /* ---- 실제 업무 읽기 ---- */
+  function shortTitle(title){
+    var raw = String(title || '');
+    var s = raw.replace(/\s*\([^)]*\)/g, ' ').replace(/\s*\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) s = raw.trim();
+    if (s.length > 19) s = s.slice(0, 18).trim() + '…';
+    return s;
+  }
+
+  function workTag(t){
+    return (t && t.progress > 0) ? ('[' + t.progress + '%]') : '[진행 중]';
+  }
+
+  // 담당 비서의 실제 업무를 진행 중 / 대기 / 완료로 나눈다
+  function workload(who){
+    var w = { active:[], waiting:[], done:[] };
+    for (var i = 0; i < tasks.length; i++){
+      var t = tasks[i];
+      if (t.who !== who) continue;
+      if (t.done || t.status === '완료'){ w.done.push(t); continue; }
+      if (t.status === '진행 중') w.active.push(t);
+      else w.waiting.push(t);
+    }
+    var byProgress = function(x, y){ return y.progress - x.progress; };
+    w.active.sort(byProgress);
+    w.waiting.sort(byProgress);
+    return w;
+  }
+
+  /* ---- 상태별 일과표 ---- */
+  // 진행 중 업무가 있으면: 주로 자기 책상·회의실, 가끔 잠깐 카페
+  function activePlan(a, w){
+    var desk = DESK_SPOT[a.id] || a.home;
+    var meet = MEET_SPOT[a.id] || 'meet-3';
+    var pool = [];
+    function line(i){
+      var t = w.active[i % w.active.length];
+      var tail = ['', ' 마무리 중', ' 계속', ' 정리 중'][(i + a.index) % 4];
+      return workTag(t) + ' ' + shortTitle(t.title) + tail;
+    }
+    for (var i = 0; i < 4; i++) pool.push({ spot: desk, say: line(i), hold: true });
+    pool.push({ spot: meet, say: line(1), hold: true });
+    pool.push({ spot: 'meet-' + (4 + (a.index % 3)), say: line(2), hold: true });
+    pool.push({ spot: 'hall-window', say: line(0), hold: true });
+    pool.push({ spot: CAFE_SPOT[a.id], say: '잠깐 커피 한 잔! 곧 복귀' });
+    return pool;
+  }
+
+  // 진행 중은 없고 대기만 있으면: 책상·복도·회의실을 오가며 대기 업무를 알린다
+  function waitingPlan(a, w){
+    var desk = DESK_SPOT[a.id] || a.home;
+    var meet = MEET_SPOT[a.id] || 'meet-3';
+    var pool = [];
+    function line(i){
+      var t = w.waiting[i % w.waiting.length];
+      return '[대기] ' + shortTitle(t.title);
+    }
+    pool.push({ spot: desk, say: line(0), hold: true });
+    pool.push({ spot: desk, say: line(1) + ' 확인 대기 중', hold: true });
+    pool.push({ spot: 'hall-window', say: line(0), hold: true });
+    pool.push({ spot: 'hall-mat', say: line(1), hold: true });
+    pool.push({ spot: 'hall-elev', say: '확인 오면 바로 알려드릴게요' });
+    pool.push({ spot: meet, say: line(0), hold: true });
+    return pool;
+  }
+
+  // 진행 중·대기 모두 없으면: 셀프카페·사랑방·놀이공간에서 여유롭게
+  function restPlan(a, w){
+    var spots = {
+      pickle: ['lounge-sofa', 'cafe-1', 'lounge-table'],
+      moa:    ['play-table', 'cafe-2', 'lounge-shelf'],
+      alrim:  ['play-bean', 'cafe-3', 'lounge-chair']
+    }[a.id] || ['lounge-sofa', 'cafe-1', 'play-table'];
+
+    var doneNote = w.done.length ? ('맡은 일 ' + w.done.length + '건 다 끝냈어요! ') : '맡은 일 다 끝냈어요! ';
+    var lines = [
+      doneNote + '커피 타임 ☕',
+      '여유롭게 게임 한 판!',
+      '오늘은 다 끝! 잠깐 쉬는 중',
+      '일 끝났으니 커피 드실래요? ☕'
+    ];
+    var pool = [];
+    for (var i = 0; i < spots.length; i++){
+      for (var j = 0; j < lines.length; j++){
+        pool.push({ spot: spots[i], say: lines[j] });
+      }
+    }
+    return pool;
+  }
+
+  function nextPlan(a){
+    var w = workload(a.id);
+    var pool;
+    if (w.active.length) pool = activePlan(a, w);
+    else if (w.waiting.length) pool = waitingPlan(a, w);
+    else if (tasks.length) pool = restPlan(a, w);
+    else pool = null;                    // 아직 업무 현황을 못 받음 → 예비 일과
+
+    if (!pool){
+      var legacy = ROUTINE[a.id] || ROUTINE.pickle;
+      var optsL = legacy.filter(function(o){ return o.spot + '|' + o.say !== a.last; });
+      if (!optsL.length) optsL = legacy;
+      var pickL = optsL[Math.floor(Math.random() * optsL.length)];
+      return { spot: pickL.spot, say: pickL.say };
+    }
+
+    var opts = pool.filter(function(o){ return o.spot + '|' + o.say !== a.last; });
+    if (!opts.length) opts = pool;
+    return opts[Math.floor(Math.random() * opts.length)];
+  }
+
+  // tasks.json을 새로 받았을 때 캐릭터의 상태·목표를 즉시 다시 잡는다
+  function refreshRoutines(){
+    actorList.forEach(function(a){
+      a.last = '';
+      if (state.auto && state.mode === 'auto' && !a.path.length){
+        a.idleAt = Date.now() + 2500 + a.index * 1200;
+      } else {
+        a.idleAt = Math.max(a.idleAt, Date.now() + 5000);
+      }
+    });
+  }
+
+  // 이름표를 눌렀을 때: 맡은 실제 업무 건수와 대표 업무
+  function workloadSay(a){
+    var w = workload(a.id);
+    var lines = [];
+    if (w.active.length){
+      var t = w.active[0];
+      lines.push('지금 진행 중 ' + w.active.length + '건 — ' + workTag(t) + ' ' + shortTitle(t.title));
+      lines.push(workTag(t) + ' ' + shortTitle(t.title) + ' 붙잡고 있어요');
+      if (w.waiting.length) lines.push('진행 ' + w.active.length + '건 · 대기 ' + w.waiting.length + '건 맡았어요');
+      if (w.done.length) lines.push('오늘 ' + w.done.length + '건은 끝냈어요 ✅');
+    } else if (w.waiting.length){
+      lines.push('대기 중 ' + w.waiting.length + '건 — ' + shortTitle(w.waiting[0].title));
+      lines.push('지금은 확인만 기다리는 중이에요 (대기 ' + w.waiting.length + '건)');
+      lines.push('대기 ' + w.waiting.length + '건 — 대표로 ' + shortTitle(w.waiting[0].title) + ' 확인 중');
+    } else {
+      lines.push('맡은 일 다 끝냈어요!' + (w.done.length ? ' (' + w.done.length + '건 완료 ✅)' : ' 오늘은 여유로워요'));
+      lines.push('지금은 쉬는 중이에요 — 커피 한 잔 하실래요? ☕');
+    }
+    return lines[Math.floor(Math.random() * lines.length)];
+  }
 
   var MEET_SPOTS = ['meet-1', 'meet-2', 'meet-3'];
   var MEET_LINES = [
@@ -1073,9 +1216,10 @@ button{font-family:inherit;color:inherit}
 
   function startMeetingChatter(){
     stopChatter();
+    var seq = meetingLines();
     var i = 0;
     function next(){
-      var line = MEET_LINES[i % MEET_LINES.length];
+      var line = seq[i % seq.length];
       if (ACT[line.who]) bubble(ACT[line.who], line.say, 4100);
       i++;
     }
@@ -1083,6 +1227,18 @@ button{font-family:inherit;color:inherit}
       next();
       chatterT = setInterval(next, 4400);
     }, 3600);
+  }
+
+  // 회의 발언도 실제 업무에서 가져온다 (업무가 없을 때만 예비 대사)
+  function meetingLines(){
+    var lines = [];
+    actorList.forEach(function(a){
+      var w = workload(a.id);
+      var t = w.active[0] || w.waiting[0];
+      if (!t) return;
+      lines.push({ who:a.id, say: (w.active.length ? workTag(t) : '[대기]') + ' ' + shortTitle(t.title) });
+    });
+    return lines.length ? lines : MEET_LINES;
   }
 
   function autoThink(a, now){
@@ -1096,13 +1252,10 @@ button{font-family:inherit;color:inherit}
       updateBadge();
     }
 
-    var pool = ROUTINE[a.id];
-    var opts = pool.filter(function(o){ return o.spot + o.say !== a.last; });
-    if (!opts.length) opts = pool;
-    var choice = opts[Math.floor(Math.random() * opts.length)];
-    a.last = choice.spot + choice.say;
+    var choice = nextPlan(a);
+    a.last = choice.spot + '|' + choice.say;
     a.idleAt = now + 26000;   // in case arrival never fires
-    goTo(a, choice.spot, { say: choice.say });
+    goTo(a, choice.spot, { say: choice.say, hold: !!choice.hold });
   }
 
   /* ============================================================
@@ -1214,12 +1367,14 @@ button{font-family:inherit;color:inherit}
     var now = Date.now();
     if (now - a.talkAt < 1200) return;
     a.talkAt = now;
-    var lines = {
-      pickle: ['부르셨어요, 교수님?', '오늘 세 건만 끝냅시다!', '이번 주 미팅 건 챙길게요', '커피 한 잔 하실래요?'],
-      moa: ['서류 정리 중이에요', '초안 정리됐어요', '기획안 한번 볼까요?', '필요한 자료 말씀만 하세요'],
-      alrim: ['일정 확인해 드릴게요', '이번 주 마감 두 건이에요', '메일 답장 초안 잡을까요?', '저녁 몇 시로 할까요?']
+    var hello = {
+      pickle: ['부르셨어요, 교수님?', '네, 말씀하세요!'],
+      moa: ['서류 정리 중이었어요', '네, 자료 챙겨뒀어요'],
+      alrim: ['일정 확인해 드릴게요', '네, 부르셨어요?']
     };
-    bubble(a, pick(lines[a.id]));
+    var say = workloadSay(a);
+    if (Math.random() < 0.45) say = pick(hello[a.id]) + ' ' + say;
+    bubble(a, say, 6000);
     a.el.classList.add('talking');
     setTimeout(function(){ a.el.classList.remove('talking'); }, 1400);
   }
@@ -1485,8 +1640,16 @@ button{font-family:inherit;color:inherit}
     };
   }
 
+  function taskSignature(){
+    return tasks.map(function(t){
+      return t.id + ':' + t.who + ':' + t.status + ':' + t.progress + ':' + (t.done ? 1 : 0);
+    }).join('|');
+  }
+
   function applySnapshot(data){
     if (!data || Object.prototype.toString.call(data.tasks) !== '[object Array]') return false;
+    var wasLive = liveTasks;
+    var before = wasLive ? taskSignature() : '';
     var list = [];
     data.tasks.forEach(function(raw, i){
       var t = normalizeTask(raw, i);
@@ -1497,14 +1660,16 @@ button{font-family:inherit;color:inherit}
     syncMeta.updatedAt = data.updatedAt ? String(data.updatedAt) : '';
     syncMeta.fetchedAt = new Date();
     renderTasks();
+    // 업무 내용이 실제로 바뀌었을 때만 캐릭터의 위치·말풍선 목표를 다시 잡는다
+    if (!wasLive || before !== taskSignature()) refreshRoutines();
     return true;
   }
 
-  function loadTasks(userAsked){
+  function loadTasks(userAsked, silent){
     var seq = ++syncSeq;
     var btn = $('#syncBtn');
-    if (btn){ btn.disabled = true; btn.classList.add('doing'); }
-    setSync('pending', '동기화 중…', '업무 현황 파일(tasks.json)을 불러오고 있어요');
+    if (!silent && btn){ btn.disabled = true; btn.classList.add('doing'); }
+    if (!silent) setSync('pending', '동기화 중…', '업무 현황 파일(tasks.json)을 불러오고 있어요');
 
     var ctrl = null, timer = null;
     if (typeof AbortController === 'function'){
@@ -1515,7 +1680,7 @@ button{font-family:inherit;color:inherit}
     function finish(ok, data){
       if (seq !== syncSeq) return;
       clearTimeout(timer);
-      if (btn){ btn.disabled = false; btn.classList.remove('doing'); }
+      if (btn && !silent){ btn.disabled = false; btn.classList.remove('doing'); }
 
       if (ok && applySnapshot(data)){
         var stamp = stampLabel(syncMeta.updatedAt) || stampOf(syncMeta.fetchedAt);
@@ -1527,12 +1692,15 @@ button{font-family:inherit;color:inherit}
         return;
       }
 
+      if (silent) return;      // 백그라운드 재확인 실패는 조용히 넘어간다
+
       var keptLive = liveTasks;
       if (keptLive){
         setSync('bad', '동기화 실패 · 이전 데이터', 'tasks.json을 불러오지 못했어요. 화면에는 마지막으로 받은 업무 현황이 남아 있습니다.');
       } else {
         tasks = DEMO_TASKS.slice();
         renderTasks();
+        refreshRoutines();
         setSync('off', '동기화: 샘플 모드', 'tasks.json을 불러오지 못해 기본 샘플 업무를 보여줍니다. (로컬 파일로 열었거나 오프라인일 때)');
       }
       if (userAsked) toast(keptLive ? '불러오지 못했어요 — 이전 업무 현황을 그대로 보여드려요' : '동기화할 수 없어 샘플 업무를 보여드려요');
@@ -1563,6 +1731,7 @@ button{font-family:inherit;color:inherit}
     if (!exists){
       tasks.unshift({ id:'t' + (++taskSeq), title:title, who:who, status:'대기', due:due || '오늘', progress:3 });
       renderTasks();
+      refreshRoutines();
     }
     if (a) bubble(a, '지시 접수! 바로 착수할게요', 4200);
   }
@@ -1575,6 +1744,7 @@ button{font-family:inherit;color:inherit}
     t.progress = t.done ? 100 : Math.min(t.progress, 88);
     t.status = t.done ? '완료' : '진행 중';
     renderTasks();
+    refreshRoutines();
     if (t.done){
       addSys('✅ 완료 — ' + t.title);
       var a = ACT[t.who];
@@ -1931,6 +2101,8 @@ button{font-family:inherit;color:inherit}
         '피클(ㅍ)은 총괄, 모아(ㅁ)는 문서·연구, 알림(ㅇ)은 일정·메일을 맡았어요. 이름표를 누르면 말을 걸어요.</p>' +
         '<p style="margin:0 0 8px"><b>🎛️ 소집 버튼</b><br>' +
         '회의 소집 · 업무 복귀 · 카페 티타임 · 휴식 시간. 자동 일과를 끄면 각자 하던 일에 집중합니다.</p>' +
+        '<p style="margin:0 0 8px"><b>🤖 업무 연동 자동 일과</b><br>' +
+        '세 비서는 지금 맡은 <b>실제 업무</b>를 따라 움직입니다. <b>진행 중</b> 업무가 있으면 자기 책상·회의실에서 그 업무 제목(<code>[80%] …</code>)을 말풍선으로 띄우고, <b>대기</b>만 있으면 복도·회의실을 오가며 <code>[대기] …</code>를 알려요. 맡은 일이 모두 끝나면 셀프카페·사랑방·놀이공간에서 쉽니다. 이름표를 누르면 맡은 업무 건수와 대표 업무를 말해 줍니다.</p>' +
         '<p style="margin:0 0 8px"><b>💬 채팅</b><br>' +
         '데모 대화예요. 담당 비서가 답하고 움직이지만, 실제 업무는 피클 채팅에서 진행됩니다.</p>' +
         '<p style="margin:0 0 8px"><b>📋 업무 동기화</b><br>' +
@@ -1949,10 +2121,8 @@ button{font-family:inherit;color:inherit}
     loadTasks(false);
     $('#syncBtn').addEventListener('click', function(){ loadTasks(true); });
 
-    // first greetings
-    setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.pickle, '어서 오세요, 교수님!', 4200); }, 900);
-    setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.moa, '원고 정리하는 중', 3600); }, 6200);
-    setTimeout(function(){ if (state.mode === 'auto') bubble(ACT.alrim, '이번 주 마감 두 건이에요', 3600); }, 11000);
+    // first greetings — 실제 업무 현황 기준으로 말풍선
+    setTimeout(function(){ if (state.auto && state.mode === 'auto') bubble(ACT.pickle, '어서 오세요, 교수님!', 4200); }, 900);
 
     addSys('2026년 11월 29일 (일) · 비서실 오픈');
     addMsg('assistant', 'pickle', '어서 오세요, 교수님! 저는 총괄 피클이에요. 모아(ㅁ)는 문서·연구, 알림(ㅇ)이는 일정·메일을 맡았습니다.\n방을 눌러 부르시거나, 하고 싶은 일을 아래에 던져주세요.');
@@ -1973,6 +2143,12 @@ button{font-family:inherit;color:inherit}
     requestAnimationFrame(frame);
 
     setInterval(tickTasks, 4200);
+
+    // 30초마다 tasks.json을 조용히 확인해 실제 업무가 바뀌면 캐릭터도 따라 움직인다
+    setInterval(function(){
+      if (document.hidden) return;
+      loadTasks(false, true);
+    }, 30000);
   }
 
   if (document.readyState === 'loading'){
